@@ -10,6 +10,7 @@ import type { Patient } from "@/data/types";
 import { formatClock } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useExercises } from "@/state/app-context";
+import { ExerciseInstructionsDialog } from "./ExerciseInstructionsDialog";
 
 /** Reps (or seconds) done per set, per exercise. */
 export type SessionResult = Record<string, number[]>;
@@ -19,10 +20,12 @@ interface Props {
   onClose: () => void;
   /** Session finished (or stopped early): open the log with what was done. */
   onLog: (result: SessionResult) => void;
+  /** Leave the session to ask the physio about an exercise. */
+  onAsk: (exerciseName: string) => void;
 }
 
 /** Guided session: one exercise and set at a time, with a timer for timed exercises. */
-export function RunSessionDialog({ patient, onClose, onLog }: Props) {
+export function RunSessionDialog({ patient, onClose, onLog, onAsk }: Props) {
   const { getExercise } = useExercises();
   const items = patient.program.items;
   const [index, setIndex] = useState(0);
@@ -30,6 +33,8 @@ export function RunSessionDialog({ patient, onClose, onLog }: Props) {
   const [done, setDone] = useState<SessionResult>({});
   const [flash, setFlash] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const [confirmAsk, setConfirmAsk] = useState(false);
 
   const item = items[index];
   const exercise = item && getExercise(item.exerciseId);
@@ -134,15 +139,36 @@ export function RunSessionDialog({ patient, onClose, onLog }: Props) {
                 </Button>
               </div>
               <ExerciseMedia exercise={exercise} item={item} compact />
-              <h2>{exercise.name}</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2>{exercise.name}</h2>
+                <Button
+                  variant="link"
+                  size="inline-sm"
+                  onClick={() => {
+                    setTicking(false);
+                    setShowInstructions(true);
+                  }}>
+                  Hur gör jag?
+                </Button>
+              </div>
 
-              <div className={cn("grid justify-items-center gap-2.5 rounded-[18px] border bg-card p-4 text-center", flash && "animate-[flash_.6s_ease-out] motion-reduce:animate-none")}>
+              <div
+                className={cn(
+                  "grid justify-items-center gap-2.5 rounded-[18px] border bg-card p-4 text-center",
+                  flash && "animate-[flash_.6s_ease-out] motion-reduce:animate-none",
+                )}>
                 <span className="text-[1.05rem] font-extrabold text-brand">
                   Set {set} av {item.sets}
                 </span>
                 <div className="flex justify-center gap-2" aria-hidden="true">
                   {Array.from({ length: item.sets }, (_, k) => (
-                    <i key={k} className={cn("grid size-7.5 place-items-center rounded-full border-2 bg-card", k < set - 1 && "border-success bg-success text-white", k === set - 1 && "border-brand shadow-[0_0_0_3px_var(--brand-muted)]")}>
+                    <i
+                      key={k}
+                      className={cn(
+                        "grid size-7.5 place-items-center rounded-full border-2 bg-card",
+                        k < set - 1 && "border-success bg-success text-white",
+                        k === set - 1 && "border-brand shadow-[0_0_0_3px_var(--brand-muted)]",
+                      )}>
                       {k < set - 1 && <CheckIcon className="size-4" weight="bold" />}
                     </i>
                   ))}
@@ -150,8 +176,13 @@ export function RunSessionDialog({ patient, onClose, onLog }: Props) {
 
                 {timed ? (
                   <>
-                    <span className={cn("text-[3.2rem] leading-none font-extrabold tracking-[-0.03em] tabular-nums", secondsLeft <= 0 && "text-success")}>{secondsLeft <= 0 ? "Klart!" : formatClock(secondsLeft)}</span>
-                    <span className="text-[.9rem] text-muted-foreground">{secondsLeft <= 0 ? "Tiden är ute." : `Håll i ${item.reps} sekunder. Starta timern när du är redo.`}</span>
+                    <span
+                      className={cn("text-[3.2rem] leading-none font-extrabold tracking-[-0.03em] tabular-nums", secondsLeft <= 0 && "text-success")}>
+                      {secondsLeft <= 0 ? "Klart!" : formatClock(secondsLeft)}
+                    </span>
+                    <span className="text-[.9rem] text-muted-foreground">
+                      {secondsLeft <= 0 ? "Tiden är ute." : `Håll i ${item.reps} sekunder. Starta timern när du är redo.`}
+                    </span>
                     <div className="flex flex-wrap justify-center gap-2">
                       {secondsLeft > 0 && (
                         <Button variant={running ? "outline" : "default"} className="min-w-32.5" onClick={() => setTicking(!running)}>
@@ -201,7 +232,9 @@ export function RunSessionDialog({ patient, onClose, onLog }: Props) {
                         <PlusIcon className="size-4.5" /> 1
                       </Button>
                     </ButtonGroup>
-                    <span className="text-[.9rem] text-muted-foreground">Gjorde du fler eller färre? Tryck på siffran och skriv, eller använd − och +.</span>
+                    <span className="text-[.9rem] text-muted-foreground">
+                      Gjorde du fler eller färre? Tryck på siffran och skriv, eller använd − och +.
+                    </span>
                   </>
                 )}
 
@@ -220,6 +253,21 @@ export function RunSessionDialog({ patient, onClose, onLog }: Props) {
           )
         )}
       </SheetDialog>
+      <ExerciseInstructionsDialog
+        patient={patient}
+        exerciseId={showInstructions && exercise ? exercise.id : null}
+        onClose={() => setShowInstructions(false)}
+        onAsk={() => setConfirmAsk(true)}
+      />
+      <ConfirmDialog
+        open={confirmAsk}
+        onOpenChange={setConfirmAsk}
+        title="Lämna passet?"
+        description="För att ställa en fråga lämnar du passet och går till chatten. Det du har gjort i passet sparas inte."
+        confirmLabel="Gå till chatten"
+        onConfirm={() => exercise && onAsk(exercise.name)}
+        cancelLabel="Fortsätt träna"
+      />
       <ConfirmDialog
         open={confirmExit}
         onOpenChange={setConfirmExit}

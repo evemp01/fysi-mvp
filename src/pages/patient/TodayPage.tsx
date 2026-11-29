@@ -25,6 +25,7 @@ export function TodayPage() {
   const [running, setRunning] = useState(false);
   const [log, setLog] = useState<LogDialog | null>(null);
   const [remindersOpen, setRemindersOpen] = useState(false);
+  const askAbout = (name: string) => navigate("chat", { state: { prefill: `Fråga om ${name.toLowerCase()}: ` } });
 
   if (!patient.program.items.length)
     return (
@@ -149,10 +150,11 @@ export function TodayPage() {
         </Item>
       )}
 
-      <ExerciseInstructionsDialog patient={patient} exerciseId={instructionsFor} onClose={() => setInstructionsFor(null)} onAsk={(name) => navigate("chat", { state: { prefill: `Fråga om ${name.toLowerCase()}: ` } })} />
+      <ExerciseInstructionsDialog patient={patient} exerciseId={instructionsFor} onClose={() => setInstructionsFor(null)} onAsk={askAbout} />
       {running && (
         <RunSessionDialog
           patient={patient}
+          onAsk={askAbout}
           onClose={() => setRunning(false)}
           onLog={(fromRun) => {
             setRunning(false);
