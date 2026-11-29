@@ -39,6 +39,7 @@ Frontend-only prototype: all data is mock data in memory, a reload resets it. No
 - The header holds the role switch, the test-patient picker (only on patient routes) and the settings link.
 - `src/pages/` – one file per route, grouped by section (`patient/`, `fysio/`, `fysio/profile/`). Pages compose components; keep logic out of them where possible.
 - `src/components/` – feature components (`patient/`, `fysio/`, `chat/`, `exercise/`, `pain/`, `charts/`, `progress/`, `layout/`) and small shared ones in `common/`. `ui/` is shadcn only.
+- Guided session (`RunSessionDialog`): "Hur gör jag?" next to the exercise name opens the same `ExerciseInstructionsDialog` as the home screen, on top of the session. Opening it pauses the timer and keeps the session progress. "Fråga" from there asks for confirmation first, since going to the chat discards the session.
 - `src/state/` – `AppProvider` (React context + `useState`) and hooks `useApp`, `usePatient`, `useExercises`. Text size (`textSize`, `TEXT_SIZES`) lives here too, outside the demo data so "reset" keeps it. Change data with `update((draft) => { ... })`; keep toasts and other side effects outside the callback. UI-only state (forms, open dialogs, drafts) stays local in components.
 - `src/data/` – types, mock seed, exercise library, poses, body-map regions, templates, external links.
 - `src/lib/` – pure helpers: dates, stats (adherence, pain trend…), search, body-map geometry, media.
