@@ -46,12 +46,14 @@ Frontend-only prototype: all data is mock data in memory, a reload resets it. No
 - `src/hooks/` – custom hooks.
 - Charts use shadcn `chart` (recharts).
 - Styling: Tailwind classes only. Theme tokens (palette, radius, font) live in `src/index.css`; use them as `bg-brand-soft`, `text-warning-foreground`, `bg-danger-soft` etc. No separate CSS files. Green fills (buttons, bars, rings) use `--primary`, which is the same in light and dark mode; green text and icons use `--brand`, which is lighter in dark mode so it stays readable. `--sky` marks the current week in charts.
+- Theme: `next-themes` (`src/main.tsx`) sets `color-scheme` and `.dark` on `<html>`, and the palette uses `light-dark()`. Keep `build.cssTarget` in `vite.config.ts` (Chrome/Edge 123, Firefox 120, Safari 17.5 or newer): with Vite's default target the production build replaces `light-dark()` with a `prefers-color-scheme` fallback, so colors follow the device instead of the choice in the app. The dev server does not show this; check theme changes with `npm run build` and `npx vite preview`.
 - `legacy/index.html` – the original single-file version, kept for reference only.
 
 ## Commands
 
 - `npm run dev` – dev server
 - `npm run build` – typecheck + production build (`dist/`, relative paths so it works on GitHub Pages)
+- `npx vite preview` – serves the production build (`dist/`) locally; run `npm run build` first
 - `npm run lint` – ESLint (typescript-eslint, react-hooks, react-refresh)
 
 TypeScript is pinned to 6.0.x because typescript-eslint does not support TS 7 yet.
