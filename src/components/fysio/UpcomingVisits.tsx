@@ -1,4 +1,4 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { CalendarPlusIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,8 @@ export function UpcomingVisits() {
             </ItemContent>
           </Item>
         ))}
-      {[...patients]
+      {patients
+        .filter((p): p is typeof p & { nextVisit: string } => !!p.nextVisit)
         .sort((a, b) => (a.nextVisit < b.nextVisit ? -1 : 1))
         .map((p) => (
           <Item key={p.id} role="listitem" variant="outline" size="sm">
@@ -45,6 +46,26 @@ export function UpcomingVisits() {
             <ItemActions>
               <Button size="icon-sm" variant="outline" aria-label={`Ändra återbesöket för ${p.firstName}`} title="Ändra datum" onClick={() => setEditing(p.id)}>
                 <PencilSimpleIcon />
+              </Button>
+            </ItemActions>
+          </Item>
+        ))}
+      {patients
+        .filter((p) => !p.nextVisit)
+        .map((p) => (
+          <Item key={`none-${p.id}`} role="listitem" variant="outline" size="sm" className="border-dashed">
+            <ItemMedia>
+              <Badge variant="outline" dot={false} className="min-w-[4.5em] text-muted-foreground">
+                Ej bokat
+              </Badge>
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{p.name}</ItemTitle>
+              <ItemDescription>Inget återbesök bokat</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button size="sm" onClick={() => setEditing(p.id)}>
+                <CalendarPlusIcon className="size-4" /> Boka
               </Button>
             </ItemActions>
           </Item>

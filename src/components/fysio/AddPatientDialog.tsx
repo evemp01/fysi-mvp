@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { patient } from "@/data/seed";
-import { TODAY, TODAY_KEY, addDays, toKey } from "@/lib/dates";
+import { TODAY_KEY } from "@/lib/dates";
 import { useApp } from "@/state/app-context";
 
-const empty = () => ({ firstName: "", lastName: "", age: "", diagnosis: "", nextVisit: toKey(addDays(TODAY, 14)) });
+const empty = () => ({ firstName: "", lastName: "", age: "", diagnosis: "", nextVisit: "" });
 type Form = ReturnType<typeof empty>;
 type Errors = Partial<Record<keyof Form, string>>;
 
@@ -37,8 +37,7 @@ function validate(f: Form): Errors {
   if (!f.lastName.trim()) errors.lastName = "Skriv efternamnet.";
   if (!f.age.trim()) errors.age = "Skriv åldern.";
   else if (!Number.isInteger(age) || age < 1 || age > 119) errors.age = "Skriv en ålder mellan 1 och 119.";
-  if (!f.nextVisit) errors.nextVisit = "Välj ett datum.";
-  else if (f.nextVisit < TODAY_KEY) errors.nextVisit = "Datumet har redan varit.";
+  if (f.nextVisit && f.nextVisit < TODAY_KEY) errors.nextVisit = "Datumet har redan varit.";
   if (!f.diagnosis.trim()) errors.diagnosis = "Skriv diagnos eller besvär.";
   return errors;
 }
@@ -79,7 +78,7 @@ export function AddPatientDialog({ onClose }: { onClose: () => void }) {
       name = `${firstName} ${form.lastName.trim()}`;
     const id = makeId(name, state.patients);
     update((d) => {
-      d.patients[id] = patient({ id, name, firstName, age: Number(form.age), diagnosis: form.diagnosis.trim(), nextVisit: form.nextVisit, program: { days: 3, perDay: 1, spread: true, perWeek: 3, items: [] } });
+      d.patients[id] = patient({ id, name, firstName, age: Number(form.age), diagnosis: form.diagnosis.trim(), nextVisit: form.nextVisit || null, program: { days: 3, perDay: 1, spread: true, perWeek: 3, items: [] } });
       // Newest first, so the patient is easy to find in a long list.
       d.order.unshift(id);
     });
@@ -111,8 +110,9 @@ export function AddPatientDialog({ onClose }: { onClose: () => void }) {
               <FieldError>{errors.age}</FieldError>
             </Field>
             <Field data-invalid={!!errors.nextVisit}>
-              <FieldLabel htmlFor="np-visit">Nästa besök *</FieldLabel>
+              <FieldLabel htmlFor="np-visit">Nästa besök (valfritt)</FieldLabel>
               <Input {...field("nextVisit")} type="date" min={TODAY_KEY} value={form.nextVisit} onChange={(e) => set({ nextVisit: e.target.value })} />
+              {!form.nextVisit && <FieldDescription>Lämna tomt om inget är bokat. Du kan boka senare.</FieldDescription>}
               <FieldError>{errors.nextVisit}</FieldError>
             </Field>
             <Field data-invalid={!!errors.diagnosis} className="sm:col-span-2">

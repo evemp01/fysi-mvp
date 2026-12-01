@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, ChatCircleIcon, FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, CalendarPlusIcon, ChatCircleIcon, FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
@@ -28,10 +28,19 @@ export function PatientHeaderCard({ patient }: { patient: Patient }) {
           {patient.age} år · {patient.diagnosis}
           {patient.program.items.length > 0 && ` · Vecka ${programWeek(patient)} av ${patient.weeks}`}
         </p>
-        <Button variant="link" size="inline-sm" className="pl-0" onClick={() => setVisitOpen(true)} aria-label={`Nästa besök ${formatShort(fromKey(patient.nextVisit))}. Ändra`}>
-          <CalendarBlankIcon className="size-4" />
-          Nästa besök {formatShort(fromKey(patient.nextVisit))}
-          <PencilSimpleIcon className="size-3.5" />
+        <Button variant="link" size="inline-sm" className="pl-0" onClick={() => setVisitOpen(true)} aria-label={patient.nextVisit ? `Nästa besök ${formatShort(fromKey(patient.nextVisit))}. Ändra` : "Inget återbesök bokat. Boka"}>
+          {patient.nextVisit ? (
+            <>
+              <CalendarBlankIcon className="size-4" />
+              Nästa besök {formatShort(fromKey(patient.nextVisit))}
+              <PencilSimpleIcon className="size-3.5" />
+            </>
+          ) : (
+            <>
+              <CalendarPlusIcon className="size-4" />
+              Inget återbesök bokat. Boka
+            </>
+          )}
         </Button>
       </div>
       <div className="col-span-full flex flex-wrap gap-2 md:col-span-1">
