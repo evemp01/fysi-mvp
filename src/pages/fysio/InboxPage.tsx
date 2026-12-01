@@ -46,8 +46,8 @@ export function InboxPage() {
           })}
           </div>
         </div>
-        <div className="bg-background p-4">
-          <PhysioThread key={selected.id} patient={selected} showProfileLink bottomOffset={58} />
+        <div className="min-w-0 max-md:border-t">
+          <PhysioThread key={selected.id} patient={selected} showProfileLink />
         </div>
       </div>
     </>

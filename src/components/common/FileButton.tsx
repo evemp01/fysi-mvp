@@ -7,13 +7,16 @@ interface FileButtonProps {
   multiple?: boolean;
   capture?: boolean;
   primary?: boolean;
+  /** Round icon-only button; pass `label` for screen readers. */
+  iconOnly?: boolean;
+  label?: string;
 }
 
 /** Button that opens the file picker for images and videos. */
-export function FileButton({ children, onFiles, multiple, capture, primary }: FileButtonProps) {
+export function FileButton({ children, onFiles, multiple, capture, primary, iconOnly, label }: FileButtonProps) {
   return (
-    <Button asChild size="sm" variant={primary ? "default" : "outline"}>
-      <label>
+    <Button asChild size={iconOnly ? "icon" : "sm"} variant={primary ? "default" : "outline"} className={iconOnly ? "cursor-pointer" : undefined}>
+      <label aria-label={label} title={label}>
         {children}
         <input
           type="file"
