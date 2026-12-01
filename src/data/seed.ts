@@ -4,7 +4,8 @@ import type { Effort, Patient, Program } from "./types";
 
 const at = (days: number, offsetMs = 0) => addDays(TODAY, days).getTime() + offsetMs;
 
-function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "firstName" | "age" | "diagnosis" | "nextVisit" | "program">): Patient {
+/** A patient with default settings and no history. */
+export function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "firstName" | "age" | "diagnosis" | "nextVisit" | "program">): Patient {
   return {
     since: null,
     weeks: 6,
