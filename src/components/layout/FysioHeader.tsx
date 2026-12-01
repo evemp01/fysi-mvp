@@ -1,11 +1,10 @@
-import { PulseIcon, UsersIcon } from "@phosphor-icons/react";
+import { PulseIcon } from "@phosphor-icons/react";
 import { Link } from "react-router";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { TODAY, capitalize, formatLong } from "@/lib/dates";
 
-/** Top bar of the physio view: sidebar trigger, logo, greeting and the shortcut to the patient list. */
+/** Top bar of the physio view: sidebar trigger, logo, greeting. */
 export function FysioHeader() {
   const { state } = useSidebar();
   return (
@@ -29,12 +28,6 @@ export function FysioHeader() {
         <span className="truncate text-[1.05rem] font-extrabold tracking-[-0.01em] sm:text-[1.15rem]">God morgon, Erik</span>
         <span className="hidden truncate text-[.85rem] text-muted-foreground sm:block">{capitalize(formatLong(TODAY))}</span>
       </div>
-      <Button asChild variant="default" className="ml-auto min-h-0 px-4 py-2 max-sm:size-10 max-sm:px-0">
-        <Link to="/fysio/patients" aria-label="Mina patienter">
-          <UsersIcon className="size-4.5" />
-          <span className="max-sm:hidden">Mina patienter</span>
-        </Link>
-      </Button>
     </header>
   );
 }

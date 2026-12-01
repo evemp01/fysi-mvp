@@ -19,7 +19,7 @@ export function OverviewPage() {
 
   return (
     <>
-      {/* The greeting and the "Mina patienter" shortcut live in FysioHeader. */}
+      {/* The greeting lives in FysioHeader. */}
       <h1 className="sr-only">Översikt</h1>
       <KpiGrid>
         <Kpi icon={UsersIcon} value={patients.length} label="Aktiva patienter" />
