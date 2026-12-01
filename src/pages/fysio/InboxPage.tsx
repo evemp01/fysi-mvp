@@ -15,8 +15,10 @@ export function InboxPage() {
   return (
     <>
       <h1>Meddelanden</h1>
-      <div className="grid min-h-130 grid-cols-1 overflow-hidden rounded-[18px] border bg-card md:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="grid content-start md:border-r">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[18px] border bg-card md:grid-cols-[300px_minmax(0,1fr)]">
+        {/* On desktop the list scrolls on its own, so the chat decides the height. */}
+        <div className="md:relative md:border-r">
+          <div className="grid content-start md:absolute md:inset-0 md:overflow-y-auto">
           {state.order.map((id) => {
             const p = state.patients[id];
             const last = p.messages.at(-1);
@@ -42,9 +44,10 @@ export function InboxPage() {
               </Item>
             );
           })}
+          </div>
         </div>
         <div className="bg-background p-4">
-          <PhysioThread key={selected.id} patient={selected} showProfileLink />
+          <PhysioThread key={selected.id} patient={selected} showProfileLink bottomOffset={58} />
         </div>
       </div>
     </>

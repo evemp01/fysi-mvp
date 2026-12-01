@@ -1,5 +1,5 @@
 import { PaperclipIcon, PaperPlaneRightIcon, PhoneIcon, PulseIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { AttachmentGrid } from "@/components/chat/AttachmentGrid";
@@ -12,11 +12,17 @@ import type { MediaItem, Patient } from "@/data/types";
 import { formatTime } from "@/lib/dates";
 import { filesToMedia, isTouchDevice } from "@/lib/media";
 import { painInfo, weekAdherence, replyBy, replyByText, waitingMessage } from "@/lib/stats";
+import { useFillViewport } from "@/hooks/useFillViewport";
 import { useApp } from "@/state/app-context";
 
-/** Conversation with one patient, from the physio's side. */
-export function PhysioThread({ patient, showProfileLink }: { patient: Patient; showProfileLink?: boolean }) {
+/**
+ * Conversation with one patient, from the physio's side. Fills the window down to
+ * `bottomOffset` px from the bottom: the name and reply box stay put, only the messages scroll.
+ */
+export function PhysioThread({ patient, showProfileLink, bottomOffset = 40 }: { patient: Patient; showProfileLink?: boolean; bottomOffset?: number }) {
   const { update } = useApp();
+  const [fillRef, height] = useFillViewport<HTMLDivElement>(bottomOffset);
+  const scroller = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
   const [media, setMedia] = useState<MediaItem[]>([]);
   const a = weekAdherence(patient),
@@ -27,6 +33,12 @@ export function PhysioThread({ patient, showProfileLink }: { patient: Patient; s
   useEffect(() => {
     if (patient.unread) update((d) => void (d.patients[patient.id].unread = 0));
   }, [patient.id, patient.unread, update]);
+
+  // Start at the newest message, and follow new ones.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [patient.id, patient.messages.length, height]);
 
   const send = (body: string, files: MediaItem[] = []) => {
     if (!body.trim() && !files.length) return false;
@@ -39,7 +51,7 @@ export function PhysioThread({ patient, showProfileLink }: { patient: Patient; s
   };
 
   return (
-    <div className="grid content-start gap-3.5">
+    <div ref={fillRef} style={{ height }} className="flex min-h-0 flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <strong>{patient.name}</strong>
@@ -77,7 +89,9 @@ export function PhysioThread({ patient, showProfileLink }: { patient: Patient; s
           </AlertDescription>
         </Alert>
       )}
-      <MessageThread messages={patient.messages} me="physio" otherName={patient.firstName} />
+      <div ref={scroller} tabIndex={0} aria-label={`Meddelanden med ${patient.firstName}`} className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl px-1 py-1 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+        <MessageThread messages={patient.messages} me="physio" otherName={patient.firstName} />
+      </div>
       <InputGroup>
         <InputGroupTextarea aria-label={`Svara ${patient.firstName}`} placeholder={`Skriv ett svar till ${patient.firstName}`} value={text} onChange={(e) => setText(e.target.value)} />
         <InputGroupAddon align="block-end" className="flex-wrap">
