@@ -1,5 +1,6 @@
 import { ChatCircleIcon, PulseIcon, UsersIcon, WarningIcon } from "@phosphor-icons/react";
 import { Kpi, KpiGrid } from "@/components/common/Kpi";
+import { AddPatientButton } from "@/components/fysio/AddPatientButton";
 import { AttentionList } from "@/components/fysio/AttentionList";
 import { PatientTable } from "@/components/fysio/PatientTable";
 import { UpcomingVisits } from "@/components/fysio/UpcomingVisits";
@@ -41,7 +42,7 @@ export function OverviewPage() {
           <UpcomingVisits />
         </Card>
       </div>
-      <PatientTable />
+      <PatientTable action={<AddPatientButton size="sm" />} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { Badge } from "@/components/ui/badge";
@@ -13,14 +14,18 @@ import { useApp } from "@/state/app-context";
 /** Stacks into label/value rows on phones. */
 const cell = "px-2 py-3 max-sm:flex max-sm:justify-between max-sm:gap-3 max-sm:border-0 max-sm:px-2 max-sm:py-1 max-sm:before:text-[.82rem] max-sm:before:font-bold max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]";
 
-export function PatientTable() {
+/** `action` goes in the card header, e.g. the "Lägg till patient" button on the overview. */
+export function PatientTable({ action }: { action?: ReactNode }) {
   const { state } = useApp();
   const navigate = useNavigate();
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4.5 py-4">
         <h3>Mina patienter</h3>
-        <span className="text-[.9rem] text-muted-foreground">Klicka på en patient för att öppna</span>
+        <span className="flex flex-wrap items-center gap-3">
+          <span className="text-[.9rem] text-muted-foreground max-sm:hidden">Klicka på en patient för att öppna</span>
+          {action}
+        </span>
       </div>
       <Table className="text-[.95rem]">
         <TableHeader className="max-sm:hidden">
