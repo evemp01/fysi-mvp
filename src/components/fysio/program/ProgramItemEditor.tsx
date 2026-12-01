@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Stepper } from "@/components/common/Stepper";
 import { ExerciseThumbnail } from "@/components/exercise/ExerciseThumbnail";
@@ -32,6 +32,8 @@ export function ProgramItemEditor({ item, exercise, patientName, isNew, getExerc
   const easier = exercise.easier ? getExercise(exercise.easier) : undefined;
   const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
   const customised = !!(item.steps || item.tip);
+  const steps = (item.steps ?? exercise.steps).filter((s) => s.trim());
+  const tip = item.tip ?? exercise.tip;
 
   return (
     <Card className="grid gap-3 p-3.5">
@@ -56,6 +58,67 @@ export function ProgramItemEditor({ item, exercise, patientName, isNew, getExerc
         </Field>
       </div>
 
+      <div className="grid gap-2.5 rounded-[14px] bg-brand-soft px-3.5 py-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <div className="grid justify-items-start gap-1">
+            <h4 className="font-bold">Så gör du</h4>
+            {customised && <Badge variant="info">Ändrad för {patientName}</Badge>}
+          </div>
+          {!editingText && (
+            <Button size="sm" onClick={() => setEditingText(true)}>
+              <PencilSimpleIcon className="size-4" /> Ändra
+            </Button>
+          )}
+        </div>
+        {editingText ? (
+          <FieldGroup className="gap-3">
+            <Field className="gap-1">
+              <FieldLabel htmlFor={`steps-${item.exerciseId}`}>Instruktionssteg</FieldLabel>
+              <FieldDescription>Ett steg per rad</FieldDescription>
+              <Textarea id={`steps-${item.exerciseId}`} autoFocus value={(item.steps ?? exercise.steps).join("\n")} onChange={(e) => onChange({ steps: e.target.value.split("\n") })} />
+            </Field>
+            <Field className="gap-1">
+              <FieldLabel htmlFor={`tip-${item.exerciseId}`}>Tänk på</FieldLabel>
+              <Input id={`tip-${item.exerciseId}`} value={tip} onChange={(e) => onChange({ tip: e.target.value })} />
+            </Field>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button size="sm" variant="default" onClick={() => setEditingText(false)}>
+                <CheckIcon className="size-4" weight="bold" /> Klar
+              </Button>
+              {customised && (
+                <Button variant="link" size="inline-sm" onClick={() => onChange({ steps: undefined, tip: undefined })}>
+                  Återställ bibliotekets text
+                </Button>
+              )}
+            </div>
+          </FieldGroup>
+        ) : (
+          <>
+            {steps.length ? (
+              <ol className="grid list-decimal gap-1 pl-5 text-[.95rem]">
+                {steps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-[.95rem] text-muted-foreground">Inga steg ännu. Tryck på Ändra för att skriva dem.</p>
+            )}
+            {tip.trim() && (
+              <p className="text-[.95rem]">
+                <strong>Tänk på:</strong> {tip}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      <Field className="gap-1">
+        <FieldLabel htmlFor={`note-${item.exerciseId}`} className="text-[.9rem] font-medium text-muted-foreground">
+          Egen instruktion till {patientName} (valfritt)
+        </FieldLabel>
+        <Input id={`note-${item.exerciseId}`} value={item.note} placeholder="T.ex. Använd en stol med armstöd" onChange={(e) => onChange({ note: e.target.value })} />
+      </Field>
+
       <ItemMediaBox media={item.media ?? []} patientName={patientName} onChange={(media) => onChange({ media })} />
 
       {(easier || harder) && (
@@ -74,40 +137,6 @@ export function ProgramItemEditor({ item, exercise, patientName, isNew, getExerc
         </div>
       )}
 
-      <Field className="gap-1">
-        <FieldLabel htmlFor={`note-${item.exerciseId}`} className="text-[.9rem] font-medium text-muted-foreground">
-          Egen instruktion till {patientName} (valfritt)
-        </FieldLabel>
-        <Input id={`note-${item.exerciseId}`} value={item.note} placeholder="T.ex. Använd en stol med armstöd" onChange={(e) => onChange({ note: e.target.value })} />
-      </Field>
-
-      {editingText ? (
-        <FieldGroup className="gap-3 rounded-[14px] bg-brand-soft px-3.5 py-3">
-          <Field className="gap-1">
-            <FieldLabel htmlFor={`steps-${item.exerciseId}`}>Instruktionssteg</FieldLabel>
-            <FieldDescription>Ett steg per rad</FieldDescription>
-            <Textarea id={`steps-${item.exerciseId}`} value={(item.steps ?? exercise.steps).join("\n")} onChange={(e) => onChange({ steps: e.target.value.split("\n") })} />
-          </Field>
-          <Field className="gap-1">
-            <FieldLabel htmlFor={`tip-${item.exerciseId}`}>Tänk på</FieldLabel>
-            <Input id={`tip-${item.exerciseId}`} value={item.tip ?? exercise.tip} onChange={(e) => onChange({ tip: e.target.value })} />
-          </Field>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button size="sm" variant="default" onClick={() => setEditingText(false)}>
-              Klar
-            </Button>
-            {customised && (
-              <Button variant="link" size="inline-sm" onClick={() => onChange({ steps: undefined, tip: undefined })}>
-                Återställ bibliotekets text
-              </Button>
-            )}
-          </div>
-        </FieldGroup>
-      ) : (
-        <Button variant="link" size="inline-sm" className="justify-self-start pl-0" onClick={() => setEditingText(true)}>
-          Ändra instruktionstext{customised && ` (ändrad för ${patientName})`}
-        </Button>
-      )}
 
       <div className="flex flex-wrap items-center gap-2.5 border-t pt-3">
         <Button variant="default" onClick={onSubmit}>
