@@ -45,6 +45,11 @@ export interface Program {
   days: number;
   /** Sessions on each training day, e.g. 3 = morning, midday, evening. */
   perDay: number;
+  /**
+   * Only matters when perDay > 1. true: the sessions are spread over the day (morning, midday, evening),
+   * typical early in rehab. false: done back to back in one longer training session.
+   */
+  spread: boolean;
   /** Sessions per week in total: days × perDay. Stored so stats can use it directly. */
   perWeek: number;
   items: ProgramItem[];

@@ -79,7 +79,7 @@ export function AddPatientDialog({ onClose }: { onClose: () => void }) {
       name = `${firstName} ${form.lastName.trim()}`;
     const id = makeId(name, state.patients);
     update((d) => {
-      d.patients[id] = patient({ id, name, firstName, age: Number(form.age), diagnosis: form.diagnosis.trim(), nextVisit: form.nextVisit, program: { days: 3, perDay: 1, perWeek: 3, items: [] } });
+      d.patients[id] = patient({ id, name, firstName, age: Number(form.age), diagnosis: form.diagnosis.trim(), nextVisit: form.nextVisit, program: { days: 3, perDay: 1, spread: true, perWeek: 3, items: [] } });
       // Newest first, so the patient is easy to find in a long list.
       d.order.unshift(id);
     });

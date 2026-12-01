@@ -14,6 +14,9 @@ export const frequencyText = (p: Program) => {
   return `${p.days} ${p.days === 1 ? 'dag' : 'dagar'} i veckan, ${perDay} pass per dag`
 }
 
+/** How the sessions on one training day are timed: "med några timmars mellanrum" or "direkt efter varandra". */
+export const spreadText = (p: Pick<Program, 'spread'>) => (p.spread ? 'med några timmars mellanrum' : 'direkt efter varandra')
+
 export const doseText = (item: Pick<ProgramItem, 'sets' | 'reps'>, exercise?: Exercise) =>
   `${item.sets} set × ${item.reps} ${exercise?.unit === 'sek' ? 'sek' : 'rep'}`
 

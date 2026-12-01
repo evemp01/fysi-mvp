@@ -2,19 +2,14 @@ import { CheckIcon } from "@phosphor-icons/react";
 import { Progress } from "@/components/ui/progress";
 import type { Patient } from "@/data/types";
 import { TODAY_KEY, formatShort } from "@/lib/dates";
-import { logsOn, programEnd, programWeek, sessionsThisWeek, trainingDaysThisWeek } from "@/lib/stats";
+import { logsOn, programEnd, programWeek, sessionsThisWeek, spreadText, trainingDaysThisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 function Dots({ total, done }: { total: number; done: number }) {
   return (
     <div className="flex flex-wrap gap-2" aria-hidden="true">
       {Array.from({ length: Math.max(total, done) }, (_, i) => (
-        <i
-          key={i}
-          className={cn(
-            "grid size-8.5 place-items-center rounded-full border-2 border-white/45 text-[.85rem] font-extrabold not-italic",
-            i < done && "border-white bg-white text-hero",
-          )}>
+        <i key={i} className={cn("grid size-8.5 place-items-center rounded-full border-2 border-white/45 text-[.85rem] font-extrabold not-italic", i < done && "border-white bg-white text-hero")}>
           {i < done ? <CheckIcon className="size-4.5" weight="bold" /> : i + 1}
         </i>
       ))}
@@ -37,7 +32,7 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
   const daysDone = trainingDaysThisWeek(patient);
   const end = programEnd(patient);
   const endText = end ? ` Programmet slutar ${formatShort(end)}.` : "";
-  const todayText = today >= perDay ? "Dagens pass är gjorda. Bra jobbat!" : `${passText(perDay - today)} kvar i dag, gärna med några timmars mellanrum.`;
+  const todayText = today >= perDay ? "Dagens pass är gjorda. Bra jobbat!" : `${passText(perDay - today)} kvar i dag, ${patient.program.spread ? "gärna med några timmars mellanrum" : "gärna direkt efter varandra"}.`;
 
   const view =
     perDay === 1
@@ -68,7 +63,7 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
               (today > 0
                 ? `I dag: ${today} av ${perDay} pass. ${todayText}`
                 : days - daysDone > 0
-                  ? `${days - daysDone === 1 ? "En träningsdag" : `${days - daysDone} träningsdagar`} kvar. De dagarna gör du ${perDay} pass, med några timmars mellanrum.`
+                  ? `${days - daysDone === 1 ? "En träningsdag" : `${days - daysDone} träningsdagar`} kvar. De dagarna gör du ${perDay} pass, ${spreadText(patient.program)}.`
                   : "Veckans träningsdagar är klara. Snyggt jobbat!") + endText,
           };
 
