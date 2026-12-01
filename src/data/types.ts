@@ -1,7 +1,6 @@
 export type Unit = "rep" | "sek";
 export type Effort = "Lätt" | "Lagom" | "Tungt";
 export type Flag = "Gjorde ont" | "Kändes fel" | "För tungt" | "För lätt";
-export type Frequency = "week" | "day";
 export type Tone = "brand" | "success" | "warning" | "danger" | "info";
 
 /** Image/video attached to an exercise or a message. Lives in memory only. */
@@ -42,16 +41,18 @@ export interface ProgramItem {
 }
 
 export interface Program {
-  frequency: Frequency;
-  perWeek: number;
+  /** Training days per week (7 = every day). The patient picks which days. */
+  days: number;
+  /** Sessions on each training day, e.g. 3 = morning, midday, evening. */
   perDay: number;
+  /** Sessions per week in total: days × perDay. Stored so stats can use it directly. */
+  perWeek: number;
   items: ProgramItem[];
 }
 
 export interface ProgramTemplate {
   name: string;
-  perWeek: number;
-  frequency: Frequency;
+  days: number;
   perDay?: number;
   keywords: string;
   items: { exerciseId: string; sets: number; reps: number }[];

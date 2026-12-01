@@ -28,7 +28,8 @@ Clickable MVP for user tests: a home-exercise platform for physiotherapy (patien
 ## Product rules (rehab safety)
 
 - Never push patients to make up missed sessions: each week starts from 0, nothing carries over to the next week (overload risk).
-- Extra sessions may be logged, but 2+ over the plan (per week, or per day for daily programs) shows a rest warning (`extraSessions` in `lib/stats.ts`).
+- Frequency is training days per week (`days`, 1–7, the patient picks which) × sessions per training day (`perDay`, 1–4). `perWeek` is stored as `days × perDay`. 7 days = every day.
+- Extra sessions may be logged, but 2+ over the plan (on one day over `perDay`, or in a week over `perWeek`) shows a rest warning (`extraSessions` in `lib/stats.ts`).
 - Adherence is counted per program week (`weekAdherence`): finished weeks only, extra sessions capped at the plan, the current week shown separately. The first week is prorated if the program starts mid-week. Don't reintroduce rolling 14-day adherence.
 
 ## Project layout

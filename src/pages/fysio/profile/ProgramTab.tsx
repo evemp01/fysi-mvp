@@ -104,7 +104,7 @@ export function ProgramTab() {
     const missing = t.items.filter((it) => !draft.items.some((x) => x.exerciseId === it.exerciseId))
     setDraft((d) => ({
       ...d,
-      ...(d.items.length ? {} : { perWeek: t.perWeek, frequency: t.frequency, perDay: t.perDay ?? d.perDay }),
+      ...(d.items.length ? {} : { days: t.days, perDay: t.perDay ?? 1, perWeek: t.days * (t.perDay ?? 1) }),
       items: [...d.items, ...missing.map((it) => ({ ...it, note: '' }))],
     }))
     toast(missing.length ? `Mallen ${t.name.toLowerCase()} är tillagd. Justera vid behov.` : 'Övningarna finns redan i programmet.')
@@ -114,7 +114,7 @@ export function ProgramTab() {
     const { weeks, painLimit, ...program } = draft
     const clean = {
       ...program,
-      perWeek: program.frequency === 'day' ? 7 * program.perDay : program.perWeek,
+      perWeek: program.days * program.perDay,
       items: program.items.map((it) => ({ ...it, steps: it.steps?.map((s) => s.trim()).filter(Boolean) })),
     }
     update((d) => {

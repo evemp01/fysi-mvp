@@ -26,9 +26,9 @@ export function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "fir
 }
 
 const program = (perWeek: number, items: [string, number, number, string?][]): Program => ({
-  frequency: "week",
-  perWeek,
+  days: perWeek,
   perDay: 1,
+  perWeek,
   items: items.map(([exerciseId, sets, reps, note = ""]) => ({ exerciseId, sets, reps, note })),
 });
 

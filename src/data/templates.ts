@@ -3,8 +3,7 @@ import type { ProgramTemplate } from "./types";
 export const TEMPLATES: ProgramTemplate[] = [
   {
     name: "Knäartros",
-    perWeek: 3,
-    frequency: "week",
+    days: 3,
     keywords: "knäartros artros gonartros knä knäprotes",
     items: [
       {
@@ -31,8 +30,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Ländrygg",
-    perWeek: 3,
-    frequency: "week",
+    days: 3,
     keywords: "ländrygg ländryggssmärta lumbago ryggont rygg",
     items: [
       {
@@ -54,8 +52,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Axel",
-    perWeek: 3,
-    frequency: "week",
+    days: 3,
     keywords: "axel impingement subakromiell axelsmärta",
     items: [
       {
@@ -77,8 +74,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Balans och fallprevention",
-    perWeek: 4,
-    frequency: "week",
+    days: 4,
     keywords: "balans fallprevention fall äldre yrsel",
     items: [
       {
@@ -105,8 +101,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Hälsena",
-    perWeek: 4,
-    frequency: "week",
+    days: 4,
     keywords: "hälsena achilles tendinopati hälseneinflammation",
     items: [
       {
@@ -128,8 +123,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Höftartros",
-    perWeek: 3,
-    frequency: "week",
+    days: 3,
     keywords: "höftartros coxartros höft",
     items: [
       {
@@ -156,8 +150,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Nacke och hållning",
-    perWeek: 3,
-    frequency: "week",
+    days: 3,
     keywords: "nacke nacksmärta hållning bröstrygg",
     items: [
       {
@@ -179,8 +172,7 @@ export const TEMPLATES: ProgramTemplate[] = [
   },
   {
     name: "Efter knäoperation",
-    perWeek: 14,
-    frequency: "day",
+    days: 7,
     perDay: 2,
     keywords: "knäprotes protes operation korsband acl menisk",
     items: [

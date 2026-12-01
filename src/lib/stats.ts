@@ -3,10 +3,16 @@ import { TODAY, TODAY_KEY, addDays, dayLabel, daysBetween, fromKey, toKey, weekS
 
 /* Derived numbers for a patient: adherence, pain trend, weeks, reminders. */
 
-export const isDaily = (p: Pick<Program, 'frequency'>) => p.frequency === 'day'
+/** More than one session on a training day. */
+export const severalPerDay = (p: Pick<Program, 'perDay'>) => (p.perDay || 1) > 1
 
-export const frequencyText = (p: Program) =>
-  isDaily(p) ? (p.perDay === 1 ? '1 gång om dagen' : `${p.perDay} gånger om dagen`) : p.perWeek === 1 ? '1 pass i veckan' : `${p.perWeek} pass i veckan`
+/** "3 pass i veckan", "3 dagar i veckan, 3 pass per dag", "2 pass om dagen, varje dag". */
+export const frequencyText = (p: Program) => {
+  const perDay = p.perDay || 1
+  if (p.days >= 7) return perDay === 1 ? '1 pass om dagen, varje dag' : `${perDay} pass om dagen, varje dag`
+  if (perDay === 1) return p.days === 1 ? '1 pass i veckan' : `${p.days} pass i veckan`
+  return `${p.days} ${p.days === 1 ? 'dag' : 'dagar'} i veckan, ${perDay} pass per dag`
+}
 
 export const doseText = (item: Pick<ProgramItem, 'sets' | 'reps'>, exercise?: Exercise) =>
   `${item.sets} set × ${item.reps} ${exercise?.unit === 'sek' ? 'sek' : 'rep'}`
@@ -27,11 +33,15 @@ export const logsOn = (p: Patient, key: string) => p.logs.filter((l) => l.date =
 export const logsBetween = (p: Patient, from: Date, to: Date) => p.logs.filter((l) => l.date >= toKey(from) && l.date <= toKey(to))
 export const sessionsThisWeek = (p: Patient) => logsBetween(p, weekStart(TODAY), addDays(weekStart(TODAY), 6)).length
 
-/** Sessions logged beyond the plan, in the day (daily programs) or week containing `dateKey`. */
+/** Days with at least one session this week. */
+export const trainingDaysThisWeek = (p: Patient) => new Set(logsBetween(p, weekStart(TODAY), addDays(weekStart(TODAY), 6)).map((l) => l.date)).size
+
+/** Sessions logged beyond the plan, on the day (over sessions per day) or in the week containing `dateKey`, whichever is more. */
 export function extraSessions(p: Patient, dateKey: string) {
-  if (isDaily(p.program)) return Math.max(0, logsOn(p, dateKey).length - (p.program.perDay || 1))
+  const day = logsOn(p, dateKey).length - (p.program.perDay || 1)
   const from = weekStart(fromKey(dateKey))
-  return Math.max(0, logsBetween(p, from, addDays(from, 6)).length - p.program.perWeek)
+  const week = logsBetween(p, from, addDays(from, 6)).length - p.program.perWeek
+  return Math.max(0, day, week)
 }
 
 export const programWeek = (p: Patient) =>

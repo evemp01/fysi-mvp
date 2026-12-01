@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { TODAY_KEY } from "@/lib/dates";
-import { isDaily, logsOn, reminderText, shareDone } from "@/lib/stats";
+import { logsOn, reminderText, severalPerDay, shareDone } from "@/lib/stats";
 import { usePatient, useExercises } from "@/state/app-context";
 
 type LogDialog = { logId?: string; fromRun?: SessionResult };
@@ -43,7 +43,7 @@ export function TodayPage() {
   const todaysLogs = logsOn(patient, TODAY_KEY);
   const lastLog = todaysLogs.at(-1);
   const perDay = patient.program.perDay || 1;
-  const moreToday = isDaily(patient.program) && todaysLogs.length < perDay;
+  const moreToday = severalPerDay(patient.program) && todaysLogs.length < perDay;
   const latestFromErik = patient.messages.findLast((m) => m.from === "physio");
 
   return (
