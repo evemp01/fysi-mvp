@@ -120,16 +120,6 @@ export function createSeed(): AppData {
     ]),
     messages: [{ from: "physio", text: "Hej Karin! Bra jobbat hittills. Vi ökar tåhävningarna till 15 repetitioner.", time: at(-12) }],
   });
-  const lisa = patient({
-    id: "lisa",
-    name: "Lisa Ek",
-    firstName: "Lisa",
-    age: 34,
-    diagnosis: "Långvarig ländryggssmärta",
-    nextVisit: toKey(addDays(TODAY, 21)),
-    program: program(3, []),
-  });
-
   addLogs(olof, 24, 0.47, 6.3, 2.8, "Höger knä, insida", "Molande", random);
   addLogs(anna, 17, 0.36, 3, 5.6, "Vänster axel, framsida", "Huggande", random);
   addLogs(karin, 30, 0.42, 5, 2, "Höger hälsena", "Stelt", random);
@@ -150,5 +140,5 @@ export function createSeed(): AppData {
   al[al.length - 1].items.armlyft = { sets: [6, 6], flag: "Gjorde ont", comment: "Hugger till när armen kommer över axelhöjd." };
   al[al.length - 2].items.armlyft.flag = "Gjorde ont";
 
-  return { patients: { olof, anna, karin, lisa }, order: ["olof", "anna", "karin", "lisa"] };
+  return { patients: { olof, anna, karin }, order: ["olof", "anna", "karin"] };
 }
