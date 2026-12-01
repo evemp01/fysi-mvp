@@ -14,12 +14,6 @@ import { filesToMedia, isTouchDevice } from "@/lib/media";
 import { painInfo, weekAdherence, replyBy, replyByText, waitingMessage } from "@/lib/stats";
 import { useApp } from "@/state/app-context";
 
-const QUICK_REPLIES = [
-  ["Bra jobbat", "Bra jobbat! Fortsätt som vanligt."],
-  ["Minska belastningen", "Minska antalet repetitioner tills det inte gör ont, och hör av dig om det inte blir bättre."],
-  ["Jag ringer dig", "Jag ringer upp dig så pratar vi om det."],
-];
-
 /** Conversation with one patient, from the physio's side. */
 export function PhysioThread({ patient, showProfileLink }: { patient: Patient; showProfileLink?: boolean }) {
   const { update } = useApp();
@@ -84,13 +78,6 @@ export function PhysioThread({ patient, showProfileLink }: { patient: Patient; s
         </Alert>
       )}
       <MessageThread messages={patient.messages} me="physio" otherName={patient.firstName} />
-      <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-        {QUICK_REPLIES.map(([label, reply]) => (
-          <Button key={label} variant="chip" size="chip" className="flex-none" onClick={() => setText(reply)}>
-            {label}
-          </Button>
-        ))}
-      </div>
       <InputGroup>
         <InputGroupTextarea aria-label={`Svara ${patient.firstName}`} placeholder={`Skriv ett svar till ${patient.firstName}`} value={text} onChange={(e) => setText(e.target.value)} />
         <InputGroupAddon align="block-end" className="flex-wrap">
@@ -122,7 +109,7 @@ export function PhysioThread({ patient, showProfileLink }: { patient: Patient; s
             toast.success(`Svar skickat. Kom ihåg att ringa ${patient.firstName}.`);
           }}>
           <PhoneIcon className="size-4.5" />
-          Ring upp i stället
+          Ring upp
         </Button>
       </div>
     </div>
