@@ -5,7 +5,7 @@ import { AppContext, TEXT_SIZES, type AppState } from "./app-context";
 const initialState = (): AppState => ({
   ...createSeed(),
   customExercises: [],
-  favorites: ["knaboj", "bro", "armlyft"],
+  favorites: [],
   recent: ["tahavning", "balans", "nacke"],
   messageInfoSeen: false,
 });
