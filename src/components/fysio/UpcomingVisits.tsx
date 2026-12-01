@@ -1,12 +1,17 @@
+import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { formatShort, fromKey } from "@/lib/dates";
 import { useApp } from "@/state/app-context";
+import { NextVisitDialog } from "./NextVisitDialog";
 
 /** Booked calls and return visits. */
 export function UpcomingVisits() {
   const { state } = useApp();
   const patients = state.order.map((id) => state.patients[id]);
+  const [editing, setEditing] = useState<string | null>(null);
   return (
     <ItemGroup className="gap-2">
       {patients
@@ -35,15 +40,16 @@ export function UpcomingVisits() {
             </ItemMedia>
             <ItemContent>
               <ItemTitle>{p.name}</ItemTitle>
-              <ItemDescription>Återbesök</ItemDescription>
+              <ItemDescription>Återbesök på plats</ItemDescription>
             </ItemContent>
             <ItemActions>
-              <Badge variant="info" dot={false}>
-                På plats
-              </Badge>
+              <Button size="icon-sm" variant="outline" aria-label={`Ändra återbesöket för ${p.firstName}`} title="Ändra datum" onClick={() => setEditing(p.id)}>
+                <PencilSimpleIcon />
+              </Button>
             </ItemActions>
           </Item>
         ))}
+      {editing && <NextVisitDialog patient={state.patients[editing]} onClose={() => setEditing(null)} />}
     </ItemGroup>
   );
 }

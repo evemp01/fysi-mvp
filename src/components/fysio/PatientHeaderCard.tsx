@@ -1,4 +1,4 @@
-import { ChatCircleIcon, FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ChatCircleIcon, FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
@@ -10,9 +10,11 @@ import { formatShort, fromKey } from "@/lib/dates";
 import { initials } from "@/lib/patient";
 import { patientStatus, programWeek } from "@/lib/stats";
 import { JournalDialog } from "./JournalDialog";
+import { NextVisitDialog } from "./NextVisitDialog";
 
 export function PatientHeaderCard({ patient }: { patient: Patient }) {
   const [journalOpen, setJournalOpen] = useState(false);
+  const [visitOpen, setVisitOpen] = useState(false);
   const [status, tone] = patientStatus(patient);
   return (
     <Card className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 md:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -24,8 +26,13 @@ export function PatientHeaderCard({ patient }: { patient: Patient }) {
         </div>
         <p className="text-[.9rem] text-muted-foreground">
           {patient.age} år · {patient.diagnosis}
-          {patient.program.items.length > 0 && ` · Vecka ${programWeek(patient)} av ${patient.weeks}`} · Nästa besök {formatShort(fromKey(patient.nextVisit))}
+          {patient.program.items.length > 0 && ` · Vecka ${programWeek(patient)} av ${patient.weeks}`}
         </p>
+        <Button variant="link" size="inline-sm" className="pl-0" onClick={() => setVisitOpen(true)} aria-label={`Nästa besök ${formatShort(fromKey(patient.nextVisit))}. Ändra`}>
+          <CalendarBlankIcon className="size-4" />
+          Nästa besök {formatShort(fromKey(patient.nextVisit))}
+          <PencilSimpleIcon className="size-3.5" />
+        </Button>
       </div>
       <div className="col-span-full flex flex-wrap gap-2 md:col-span-1">
         <Button asChild size="sm">
@@ -46,6 +53,7 @@ export function PatientHeaderCard({ patient }: { patient: Patient }) {
         </Button>
       </div>
       {journalOpen && <JournalDialog patient={patient} onClose={() => setJournalOpen(false)} />}
+      {visitOpen && <NextVisitDialog patient={patient} onClose={() => setVisitOpen(false)} />}
     </Card>
   );
 }
