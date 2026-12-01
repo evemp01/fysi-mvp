@@ -11,6 +11,7 @@ import { LEVELS } from "@/data/exercises";
 import { cn } from "@/lib/utils";
 import { useApp, useExercises } from "@/state/app-context";
 import { DemoPlayer } from "./DemoPlayer";
+import { MissingImage } from "./ExerciseThumbnail";
 import { DoDont, StepList } from "./ExerciseGuide";
 import { MediaGallery } from "./MediaGallery";
 
@@ -49,7 +50,15 @@ export function ExerciseDetailDialog({ exerciseId, onClose, onOpen, onEdit, onAd
   return (
     <>
       <SheetDialog open onClose={onClose} title={e.custom ? "Egen övning" : "Övning"}>
-        {e.media?.length ? <MediaGallery items={e.media} title={e.name} /> : <DemoPlayer pose={e.pose} />}
+        {e.media?.length ? (
+          <MediaGallery items={e.media} title={e.name} />
+        ) : e.pose ? (
+          <DemoPlayer pose={e.pose} />
+        ) : (
+          <div className="aspect-16/10 overflow-hidden rounded-[18px]">
+            <MissingImage large />
+          </div>
+        )}
         <div className="flex items-center justify-between gap-3">
           <h2>{e.name}</h2>
           <Button
@@ -63,12 +72,16 @@ export function ExerciseDetailDialog({ exerciseId, onClose, onOpen, onEdit, onAd
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge dot={false}>{e.area}</Badge>
-          <Badge variant="info" dot={false}>
-            {e.position}
-          </Badge>
-          <Badge variant="warning" dot={false}>
-            {LEVELS[e.level]}
-          </Badge>
+          {!e.custom && (
+            <>
+              <Badge variant="info" dot={false}>
+                {e.position}
+              </Badge>
+              <Badge variant="warning" dot={false}>
+                {LEVELS[e.level]}
+              </Badge>
+            </>
+          )}
           {e.goals.map((g) => (
             <Badge key={g} variant="success" dot={false}>
               {g}
