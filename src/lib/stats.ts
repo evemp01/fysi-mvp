@@ -114,16 +114,34 @@ export function painInfo(p: Patient) {
   return { first: series[0], last: series[series.length - 1], trend: before.length ? avg(recent) - avg(before) : 0, series }
 }
 
-export interface FlagEntry { date: string; exerciseId: string | null; flag: string | null; comment: string }
+export interface FlagEntry { logId: string; date: string; exerciseId: string | null; flag: string | null; comment: string }
 export function flags(p: Patient, days = 21): FlagEntry[] {
   const from = toKey(addDays(TODAY, -days))
   const out: FlagEntry[] = []
   for (const l of p.logs) {
     if (l.date < from) continue
-    for (const [exerciseId, r] of Object.entries(l.items)) if (r.flag || r.comment) out.push({ date: l.date, exerciseId, flag: r.flag, comment: r.comment })
-    if (l.note) out.push({ date: l.date, exerciseId: null, flag: null, comment: l.note })
+    for (const [exerciseId, r] of Object.entries(l.items)) if (r.flag || r.comment) out.push({ logId: l.id, date: l.date, exerciseId, flag: r.flag, comment: r.comment })
+    if (l.note) out.push({ logId: l.id, date: l.date, exerciseId: null, flag: null, comment: l.note })
   }
   return out.sort((a, b) => (a.date < b.date ? 1 : -1))
+}
+
+/**
+ * How one exercise in the program goes, last `days` days: average amount done per session
+ * (reps or seconds, all sets together) against the prescribed sets × reps, and the patient's flags.
+ */
+export function exerciseStats(p: Patient, item: ProgramItem, days = 14) {
+  const { logs } = adherence(p, days)
+  const plan = item.sets * item.reps
+  const withFlag = logs.filter((l) => l.items[item.exerciseId]?.flag)
+  const last = withFlag[withFlag.length - 1]
+  return {
+    plan,
+    sessions: logs.length,
+    avg: logs.length ? Math.round(logs.reduce((s, l) => s + amountDone(l.items[item.exerciseId]), 0) / logs.length) : null,
+    flagCount: withFlag.length,
+    lastFlag: last ? { date: last.date, flag: last.items[item.exerciseId].flag! } : null,
+  }
 }
 
 export function patientStatus(p: Patient): [string, Tone] {
