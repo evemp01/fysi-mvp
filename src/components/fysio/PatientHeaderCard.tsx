@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Patient } from "@/data/types";
-import { formatShort, fromKey } from "@/lib/dates";
+import { formatLong, fromKey } from "@/lib/dates";
 import { initials } from "@/lib/patient";
 import { patientStatus, programWeek } from "@/lib/stats";
 import { JournalDialog } from "./JournalDialog";
@@ -28,20 +28,27 @@ export function PatientHeaderCard({ patient }: { patient: Patient }) {
           {patient.age} år · {patient.diagnosis}
           {patient.program.items.length > 0 && ` · Vecka ${programWeek(patient)} av ${patient.weeks}`}
         </p>
-        <Button variant="link" size="inline-sm" className="pl-0" onClick={() => setVisitOpen(true)} aria-label={patient.nextVisit ? `Nästa besök ${formatShort(fromKey(patient.nextVisit))}. Ändra` : "Inget återbesök bokat. Boka"}>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[.9rem]">
+          <CalendarBlankIcon className="size-4.5 text-muted-foreground" />
           {patient.nextVisit ? (
-            <>
-              <CalendarBlankIcon className="size-4" />
-              Nästa besök {formatShort(fromKey(patient.nextVisit))}
-              <PencilSimpleIcon className="size-3.5" />
-            </>
+            <span>
+              Återbesök <strong>{formatLong(fromKey(patient.nextVisit))}</strong>
+            </span>
           ) : (
-            <>
-              <CalendarPlusIcon className="size-4" />
-              Inget återbesök bokat. Boka
-            </>
+            <span className="text-muted-foreground">Inget återbesök bokat</span>
           )}
-        </Button>
+          <Button variant="link" size="inline-sm" className="min-h-9" onClick={() => setVisitOpen(true)}>
+            {patient.nextVisit ? (
+              <>
+                <PencilSimpleIcon className="size-3.5" /> Ändra
+              </>
+            ) : (
+              <>
+                <CalendarPlusIcon className="size-4" /> Boka återbesök
+              </>
+            )}
+          </Button>
+        </div>
       </div>
       <div className="col-span-full flex flex-wrap gap-2 md:col-span-1">
         <Button asChild size="sm">
