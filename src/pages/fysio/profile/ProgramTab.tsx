@@ -1,6 +1,6 @@
 import { CursorClickIcon, ListPlusIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
-import { useBlocker, useLocation, useParams } from 'react-router'
+import { useRef, useState } from 'react'
+import { useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { ExerciseLibrary } from '@/components/exercise/library/ExerciseLibrary'
@@ -31,6 +31,9 @@ interface Editing {
 export function ProgramTab() {
   const patient = usePatient(useParams().patientId)
   const { update } = useApp()
+  const navigate = useNavigate()
+  /** Set right before leaving after a save, so the unsaved-changes guard lets us through. */
+  const leaving = useRef(false)
   const { getExercise } = useExercises()
   // Arriving from the exercise bank with "add to program".
   const addFromBank = (useLocation().state as { add?: string } | null)?.add
@@ -48,7 +51,7 @@ export function ProgramTab() {
   })
   const [creating, setCreating] = useState<string | null>(null)
   const dirty = JSON.stringify(draft) !== saved
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
 
   const change = (changes: Partial<ProgramDraft>) => setDraft((d) => ({ ...d, ...changes }))
   const setItems = (fn: (items: ProgramItem[]) => ProgramItem[]) => setDraft((d) => ({ ...d, items: fn(d.items) }))
@@ -126,6 +129,13 @@ export function ProgramTab() {
     toast.success(`Programmet är skickat till ${patient.firstName}.`)
   }
 
+  /** Save, then go to the patient's overview, so it is clear the program is done. */
+  const saveAndShow = () => {
+    save()
+    leaving.current = true
+    navigate(`/fysio/patients/${patient.id}`)
+  }
+
   const editingExercise = editing && getExercise(editing.item.exerciseId)
 
   return (
@@ -200,7 +210,7 @@ export function ProgramTab() {
           </Empty>
         )}
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2.5 border-t bg-background py-3">
-          <Button variant="default" disabled={!dirty || !draft.items.length} onClick={save}>Spara och skicka till {patient.firstName}</Button>
+          <Button variant="default" disabled={!dirty || !draft.items.length} onClick={saveAndShow}>Spara och skicka till {patient.firstName}</Button>
           {dirty && <Button onClick={() => { setDraft(JSON.parse(saved)); setEditing(null) }}>Ångra ändringar</Button>}
         </div>
       </div>

@@ -5,6 +5,7 @@ import type { Exercise, ProgramItem } from "@/data/types";
 import { DemoPlayer } from "./DemoPlayer";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { MediaGallery } from "./MediaGallery";
+import { MissingImage } from "./ExerciseThumbnail";
 
 /**
  * What to show at the top of an exercise: the physio's own video for this patient,
@@ -21,7 +22,7 @@ export function ExerciseMedia({ exercise, item, compact }: { exercise: Exercise;
           </AlertDescription>
         </Alert>
         <MediaGallery items={item.media} title={exercise.name} />
-        {!compact && (
+        {!compact && exercise.pose && (
           <Disclosure summary="Visa standardinstruktionen">
             <DemoPlayer pose={exercise.pose} />
           </Disclosure>
@@ -29,6 +30,12 @@ export function ExerciseMedia({ exercise, item, compact }: { exercise: Exercise;
       </>
     );
   if (exercise.media?.length) return <MediaGallery items={exercise.media} title={exercise.name} />;
+  if (!exercise.pose)
+    return (
+      <div className="aspect-16/10 overflow-hidden rounded-[18px]">
+        <MissingImage large />
+      </div>
+    );
   if (compact)
     return (
       <div className="aspect-16/10 rounded-[18px] bg-brand-soft">

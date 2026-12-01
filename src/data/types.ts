@@ -113,7 +113,8 @@ export interface Patient {
   firstName: string;
   age: number;
   diagnosis: string;
-  nextVisit: string;
+  /** Next return visit (date key), or null when none is booked. */
+  nextVisit: string | null;
   since: string | null;
   weeks: number;
   painLimit: number;

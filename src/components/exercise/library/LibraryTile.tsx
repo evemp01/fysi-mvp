@@ -33,7 +33,8 @@ export function LibraryTile({ exercise, why, selected, active, usedIn, favorite,
         <ExerciseThumbnail exercise={exercise} />
         <strong className="text-[.9rem]">{exercise.name}</strong>
         <span className="text-[.82rem] text-muted-foreground">
-          {exercise.position} · {LEVELS[exercise.level]}
+          {/* Own exercises have no position or level set, so show the body part instead. */}
+          {exercise.custom ? exercise.area : `${exercise.position} · ${LEVELS[exercise.level]}`}
           {exercise.custom && (
             <>
               {" "}

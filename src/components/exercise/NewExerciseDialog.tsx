@@ -1,4 +1,4 @@
-import { CameraIcon, CheckIcon, LinkSimpleIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { CameraIcon, CheckIcon, ImageIcon, LinkSimpleIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AttachmentGrid } from "@/components/chat/AttachmentGrid";
@@ -8,6 +8,7 @@ import { Disclosure } from "@/components/common/Disclosure";
 import { FileButton } from "@/components/common/FileButton";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
 import { SheetDialog } from "@/components/common/Sheet";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -18,25 +19,7 @@ import { AREAS } from "@/data/exercises";
 import type { Exercise, MediaItem, Unit } from "@/data/types";
 import { capitalize } from "@/lib/dates";
 import { filesToMedia, isTouchDevice, linkToMedia } from "@/lib/media";
-import { cn } from "@/lib/utils";
 import { useApp } from "@/state/app-context";
-import { ExerciseFigure } from "./ExerciseFigure";
-
-const POSE_CHOICES: [string, string][] = [
-  ["squat", "Knäböj"],
-  ["lunge", "Utfall"],
-  ["stepUp", "Trappsteg"],
-  ["kneeExt", "Sittande"],
-  ["balance", "Balans"],
-  ["calf", "Tåhävning"],
-  ["bridge", "Liggande rygg"],
-  ["plank", "Planka"],
-  ["sideLeg", "Sidoliggande"],
-  ["armRaise", "Armlyft"],
-  ["wallPush", "Mot vägg"],
-  ["chin", "Nacke"],
-];
-const POSITION_BY_POSE: Record<string, string> = { kneeExt: "Sittande", chin: "Sittande", bridge: "Liggande", plank: "Liggande", sideLeg: "Liggande" };
 
 interface Props {
   /** Edit this custom exercise instead of creating one. */
@@ -53,7 +36,7 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
   const [name, setName] = useState(editing?.name ?? initialName);
   const [area, setArea] = useState(editing?.area ?? "Knä & höft");
   const [unit, setUnit] = useState<Unit>(editing?.unit ?? "rep");
-  const [pose, setPose] = useState(editing?.pose ?? "squat");
+  const [keywords, setKeywords] = useState(editing?.synonyms ?? "");
   const [media, setMedia] = useState<MediaItem[]>(editing?.media ?? []);
   const [link, setLink] = useState("");
   const [steps, setSteps] = useState(editing?.steps.join("\n") ?? "");
@@ -61,6 +44,7 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
   const [avoid, setAvoid] = useState(editing?.avoid ?? "");
   const [why, setWhy] = useState(editing?.why ?? "");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [confirmNoMedia, setConfirmNoMedia] = useState(false);
 
   const addFiles = (files: File[]) => {
     const { items, skipped } = filesToMedia(files);
@@ -76,38 +60,40 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
     toast.success("Videolänken är tillagd.");
   };
 
-  const save = () => {
+  const save = (allowNoMedia = false) => {
     const stepList = steps
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
     if (!name.trim()) return toast.warning("Skriv ett namn på övningen.");
     if (!stepList.length) return toast.warning("Skriv minst ett steg under Så gör du.");
+    if (!media.length && !allowNoMedia) return setConfirmNoMedia(true);
     const exercise: Exercise = {
       id: editing?.id ?? `c${Date.now().toString(36)}`,
       name: capitalize(name.trim()),
       area,
       unit,
-      pose,
+      // Own exercises never get the stick figure: it would rarely match. Without media they show "Bild saknas".
+      pose: "",
       media,
       steps: stepList,
       tip: tip.trim() || "Rör dig lugnt och kontrollerat.",
       avoid: avoid.trim(),
       why: why.trim(),
-      position: POSITION_BY_POSE[pose] ?? "Stående",
+      position: "",
       equipment: ["Ingen"],
       level: 1,
       goals: [],
-      synonyms: "",
+      synonyms: keywords.trim().toLowerCase(),
       diagnoses: "",
-      tags: `${name} ${area}`.toLowerCase(),
+      tags: `${name} ${area} ${keywords}`.toLowerCase(),
       custom: true,
     };
     update((d) => void (d.customExercises = [...d.customExercises.filter((x) => x.id !== exercise.id), exercise]));
     onSaved(exercise);
   };
 
-  const requestClose = () => (!editing && (name.trim() || steps.trim() || media.length) ? setConfirmDiscard(true) : onClose());
+  const requestClose = () => (!editing && (name.trim() || steps.trim() || keywords.trim() || media.length) ? setConfirmDiscard(true) : onClose());
 
   return (
     <>
@@ -148,6 +134,11 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
               ]}
             />
           </FieldSet>
+          <Field>
+            <FieldLabel htmlFor="nx-keywords">Sökord (valfritt)</FieldLabel>
+            <Input id="nx-keywords" value={keywords} placeholder="T.ex. gluteus medius, höftabduktion, höftartros" onChange={(e) => setKeywords(e.target.value)} />
+            <FieldDescription>Latinska namn, muskelgrupper, diagnoser eller andra ord som du eller kollegor kan söka på.</FieldDescription>
+          </Field>
           </FieldGroup>
         </Card>
 
@@ -188,24 +179,10 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
             </InputGroup>
           </Field>
           {!media.length && (
-            <div className="grid gap-2 border-t pt-2.5">
-              <span className="text-[.9rem] text-muted-foreground">Utan bilder visas en animerad figur. Välj den som liknar övningen mest.</span>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
-                {POSE_CHOICES.map(([key, label]) => (
-                  <Button
-                    key={key}
-                    variant="outline"
-                    aria-pressed={pose === key}
-                    onClick={() => setPose(key)}
-                    className={cn("grid h-auto gap-1.5 rounded-[14px] p-1.5 text-center text-[.9rem] font-medium", pose === key && "border-brand bg-brand-soft hover:bg-brand-soft")}>
-                    <div className="aspect-4/3 overflow-hidden rounded-xl bg-brand-soft">
-                      <ExerciseFigure pose={key} animated={pose === key} />
-                    </div>
-                    {label}
-                  </Button>
-                ))}
-              </div>
-            </div>
+            <Alert variant="info">
+              <ImageIcon />
+              <AlertDescription>Utan bild eller video står det &quot;Bild saknas&quot; där bilden skulle ha varit. En egen bild eller video gör övningen lättare att förstå.</AlertDescription>
+            </Alert>
           )}
         </Card>
 
@@ -224,11 +201,12 @@ export function NewExerciseDialog({ editing, initialName = "", forPatient, onClo
           </Disclosure>
         </Card>
 
-        <Button variant="default" size="xl" className="w-full" onClick={save}>
+        <Button variant="default" size="xl" className="w-full" onClick={() => save()}>
           <CheckIcon className="size-5" weight="bold" /> {editing ? "Spara ändringarna" : forPatient ? "Spara och lägg till i programmet" : "Spara i övningsbanken"}
         </Button>
         <p className="text-center text-[.9rem] text-muted-foreground">* måste fyllas i</p>
       </SheetDialog>
+      <ConfirmDialog open={confirmNoMedia} onOpenChange={setConfirmNoMedia} title="Spara utan bild eller video?" description={'Patienten ser "Bild saknas" i stället för en bild. Du kan lägga till en bild eller video senare genom att ändra övningen.'} confirmLabel="Spara ändå" onConfirm={() => save(true)} cancelLabel="Lägg till bild" />
       <ConfirmDialog open={confirmDiscard} onOpenChange={setConfirmDiscard} title="Kasta övningen?" description="Det du har fyllt i sparas inte." confirmLabel="Kasta övningen" onConfirm={onClose} cancelLabel="Fortsätt redigera" />
     </>
   );
