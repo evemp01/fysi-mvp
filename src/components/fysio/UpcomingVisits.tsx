@@ -12,6 +12,7 @@ export function UpcomingVisits() {
   const { state } = useApp();
   const patients = state.order.map((id) => state.patients[id]);
   const [editing, setEditing] = useState<string | null>(null);
+  const unbooked = patients.filter((p) => !p.nextVisit);
   return (
     <ItemGroup className="gap-2">
       {patients
@@ -50,26 +51,23 @@ export function UpcomingVisits() {
             </ItemActions>
           </Item>
         ))}
-      {patients
-        .filter((p) => !p.nextVisit)
-        .map((p) => (
-          <Item key={`none-${p.id}`} role="listitem" variant="outline" size="sm" className="border-dashed">
-            <ItemMedia>
-              <Badge variant="outline" dot={false} className="min-w-[4.5em] text-muted-foreground">
-                Ej bokat
-              </Badge>
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{p.name}</ItemTitle>
-              <ItemDescription>Inget återbesök bokat</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Button size="sm" onClick={() => setEditing(p.id)}>
-                <CalendarPlusIcon className="size-4" /> Boka
-              </Button>
-            </ItemActions>
-          </Item>
-        ))}
+      {unbooked.length > 0 && (
+        <>
+          <span className="mt-2 text-[.85rem] font-bold text-muted-foreground">Inget återbesök bokat</span>
+          {unbooked.map((p) => (
+            <Item key={`none-${p.id}`} role="listitem" variant="outline" size="sm" className="border-dashed">
+              <ItemContent>
+                <ItemTitle>{p.name}</ItemTitle>
+              </ItemContent>
+              <ItemActions>
+                <Button size="sm" onClick={() => setEditing(p.id)}>
+                  <CalendarPlusIcon className="size-4" /> Boka
+                </Button>
+              </ItemActions>
+            </Item>
+          ))}
+        </>
+      )}
       {editing && <NextVisitDialog patient={state.patients[editing]} onClose={() => setEditing(null)} />}
     </ItemGroup>
   );
