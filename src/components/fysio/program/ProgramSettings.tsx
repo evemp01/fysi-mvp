@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { Disclosure } from "@/components/common/Disclosure";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
 import { Stepper } from "@/components/common/Stepper";
 import { Field, FieldDescription, FieldTitle } from "@/components/ui/field";
+import { DEFAULT_PAIN_LIMIT } from "@/data/seed";
 import type { Frequency } from "@/data/types";
 import type { ProgramDraft } from "./types";
 
@@ -13,7 +15,7 @@ const Box = ({ label, children, hint }: { label: string; children: ReactNode; hi
   </Field>
 );
 
-/** How often, how long, and the pain limit. */
+/** How often and how long. The pain limit has a default and sits under "Fler inställningar". */
 export function ProgramSettings({ draft, onChange }: { draft: ProgramDraft; onChange: (changes: Partial<ProgramDraft>) => void }) {
   const daily = draft.frequency === "day";
   return (
@@ -35,9 +37,18 @@ export function ProgramSettings({ draft, onChange }: { draft: ProgramDraft; onCh
       <Box label="Programlängd" hint="veckor">
         <Stepper label="Programlängd" value={draft.weeks} min={1} max={26} onChange={(weeks) => onChange({ weeks })} />
       </Box>
-      <Box label="Smärtgräns" hint="av 10 på VAS">
-        <Stepper label="Smärtgräns" value={draft.painLimit} min={1} max={10} onChange={(painLimit) => onChange({ painLimit })} />
-      </Box>
+      <div className="col-span-full">
+        <Disclosure summary={`Fler inställningar (smärtgräns ${draft.painLimit} av 10)`}>
+          <Field className="items-start gap-1.5 rounded-[14px] bg-brand-soft p-3 *:w-auto">
+            <FieldTitle className="text-[.9rem]">Smärtgräns</FieldTitle>
+            <Stepper label="Smärtgräns" value={draft.painLimit} min={1} max={10} onChange={(painLimit) => onChange({ painLimit })} />
+            <FieldDescription>
+              av 10 på VAS. Du får en varning om patienten rapporterar mer smärta än så här. Lite smärta under träning är ofta okej, så länge den har gått tillbaka till morgonen efter.
+              {draft.painLimit !== DEFAULT_PAIN_LIMIT && ` Förinställt är ${DEFAULT_PAIN_LIMIT}.`}
+            </FieldDescription>
+          </Field>
+        </Disclosure>
+      </div>
     </div>
   );
 }

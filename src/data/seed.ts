@@ -2,6 +2,9 @@ import { TODAY, addDays, toKey, weekStart } from "@/lib/dates";
 import { EXERCISES } from "./exercises";
 import type { Effort, Patient, Program } from "./types";
 
+/** Pain monitoring: some pain during exercise is fine, commonly up to 5/10 if it settles by the next morning. */
+export const DEFAULT_PAIN_LIMIT = 5;
+
 const at = (days: number, offsetMs = 0) => addDays(TODAY, days).getTime() + offsetMs;
 
 /** A patient with default settings and no history. */
@@ -9,7 +12,7 @@ export function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "fir
   return {
     since: null,
     weeks: 6,
-    painLimit: 4,
+    painLimit: DEFAULT_PAIN_LIMIT,
     logs: [],
     messages: [],
     unread: 0,
