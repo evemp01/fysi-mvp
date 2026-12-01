@@ -11,6 +11,13 @@ import { doseText, flags, type FlagEntry } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useExercises } from "@/state/app-context";
 
+/** "2 set × 8 rep", or "3 set (10, 8 och 6 rep)" when the sets differ. */
+const doneText = (sets: number[], unit: string) => {
+  if (!sets.length) return "Hoppade över övningen";
+  if (sets.every((n) => n === sets[0])) return `${sets.length} set × ${sets[0]} ${unit}`;
+  return `${sets.length} set (${sets.slice(0, -1).join(", ")} och ${sets[sets.length - 1]} ${unit})`;
+};
+
 const flagTone = (f: FlagEntry) => (f.flag === "Gjorde ont" ? "danger" : "warning");
 
 /** Flags and comments from the patient's logs, last 3 weeks. Shows 3 rows, then scrolls. Each row opens the full text. */
@@ -76,9 +83,7 @@ function FlagDialog({ patient, entry, onClose }: { patient: Patient; entry: Flag
         {result && (
           <>
             <dt className="text-muted-foreground">Gjorde</dt>
-            <dd>
-              {result.sets.length} set: {result.sets.join(", ")} {unit}
-            </dd>
+            <dd>{doneText(result.sets, unit)}</dd>
           </>
         )}
         {item && (

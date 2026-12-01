@@ -1,19 +1,19 @@
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import type { Patient } from "@/data/types";
-import { TODAY, addDays, formatShort, fromKey, toKey } from "@/lib/dates";
+import { TODAY, TODAY_KEY, addDays, formatShort, fromKey, toKey } from "@/lib/dates";
 import { painInfo } from "@/lib/stats";
+import { cn } from "@/lib/utils";
 
 const config = { pain: { label: "Smärta", color: "var(--brand)" } } satisfies ChartConfig;
 
-/** Pain (VAS) after each session, last 28 days, with the pain limit as a dashed line. */
-export function PainChart({ patient }: { patient: Patient }) {
-  const from = toKey(addDays(TODAY, -28));
-  const data = (painInfo(patient)?.series ?? []).filter((l) => l.date >= from).map((l) => ({ date: formatShort(fromKey(l.date)), pain: l.pain }));
+/** Pain (VAS) after each session, last 28 days by default, with the pain limit as a dashed line. `from`/`to` are date keys, both included. */
+export function PainChart({ patient, from = toKey(addDays(TODAY, -28)), to = TODAY_KEY, className }: { patient: Patient; from?: string; to?: string; className?: string }) {
+  const data = (painInfo(patient)?.series ?? []).filter((l) => l.date >= from && l.date <= to).map((l) => ({ date: formatShort(fromKey(l.date)), pain: l.pain }));
   const limit = patient.painLimit;
 
   return (
-    <ChartContainer config={config} className="aspect-auto h-52.5 w-full">
+    <ChartContainer config={config} className={cn("aspect-auto h-52.5 w-full", className)}>
       <AreaChart data={data} margin={{ top: 16, right: 12, left: -24, bottom: 0 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="date" tickLine={false} axisLine={false} minTickGap={24} />

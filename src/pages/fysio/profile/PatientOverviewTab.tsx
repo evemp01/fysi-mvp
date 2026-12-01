@@ -1,6 +1,8 @@
-import { ClipboardTextIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowsOutIcon, ClipboardTextIcon, WarningIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { PainChart } from '@/components/charts/PainChart'
+import { PainChartDialog } from '@/components/charts/PainChartDialog'
 import { WeekGoalChart } from '@/components/charts/WeekGoalChart'
 import { CurrentProgramList } from '@/components/fysio/CurrentProgramList'
 import { FlagList } from '@/components/fysio/FlagList'
@@ -17,6 +19,7 @@ import { usePatient } from '@/state/app-context'
 
 export function PatientOverviewTab() {
   const patient = usePatient(useParams().patientId)
+  const [painOpen, setPainOpen] = useState(false)
 
   if (!patient.program.items.length)
     return (
@@ -90,7 +93,12 @@ export function PatientOverviewTab() {
               <CardHeader className="mb-0">
                 <CardTitle>Smärta (VAS 0–10)</CardTitle>
                 <CardDescription>Efter varje pass, 28 dagar</CardDescription>
-                <CardAction>{pain && pain.trend > 0.5 ? <Badge variant="danger">Ökar</Badge> : pain && pain.trend < -0.5 ? <Badge variant="success">Minskar</Badge> : null}</CardAction>
+                <CardAction className="flex items-center gap-1.5">
+                  {pain && pain.trend > 0.5 ? <Badge variant="danger">Ökar</Badge> : pain && pain.trend < -0.5 ? <Badge variant="success">Minskar</Badge> : null}
+                  <Button size="icon-sm" variant="ghost" aria-label="Förstora smärtgrafen och välj period" title="Förstora" onClick={() => setPainOpen(true)}>
+                    <ArrowsOutIcon weight="bold" />
+                  </Button>
+                </CardAction>
               </CardHeader>
               <PainChart patient={patient} />
               <p className="text-[.9rem] text-muted-foreground">
@@ -132,6 +140,7 @@ export function PatientOverviewTab() {
       <PhysioNotes patient={patient} />
 
       <RecentSessionsTable patient={patient} />
+      {painOpen && <PainChartDialog patient={patient} onClose={() => setPainOpen(false)} />}
     </>
   )
 }

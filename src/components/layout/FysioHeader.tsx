@@ -25,7 +25,7 @@ export function FysioHeader() {
       </div>
       <Separator orientation="vertical" className="ml-2 h-full self-center md:group-data-[state=expanded]/header:ml-0" />
       <div className="ml-3 grid min-w-0 leading-tight sm:ml-4">
-        <span className="truncate text-[1.05rem] font-extrabold tracking-[-0.01em] sm:text-[1.15rem]">God morgon, Erik</span>
+        <span className="truncate text-[1.05rem] font-extrabold tracking-[-0.01em] sm:text-[1.15rem]">God morgon, John</span>
         <span className="hidden truncate text-[.85rem] text-muted-foreground sm:block">{capitalize(formatLong(TODAY))}</span>
       </div>
     </header>
