@@ -17,7 +17,7 @@ export function ThemeField({ value, onChange, disabled }: { value: ThemeChoice; 
         onValueChange={(v) => v && onChange(v as ThemeChoice)}
         className="grid w-full grid-cols-3 gap-1 rounded-[14px] border bg-background p-1">
         {THEMES.map(({ value, label, icon: Icon }) => (
-          <ToggleGroupItem key={value} variant="seg" size="seg" value={value}>
+          <ToggleGroupItem key={value} variant="seg" size="seg" value={value} className="h-auto flex-col gap-1 py-2 whitespace-nowrap">
             <Icon /> {label}
           </ToggleGroupItem>
         ))}
@@ -27,12 +27,14 @@ export function ThemeField({ value, onChange, disabled }: { value: ThemeChoice; 
 }
 
 /** The four text sizes, each option shown in its own size. */
-export function TextSizeField({ value, onChange, disabled, id = "text-size" }: { value: number; onChange: (v: number) => void; disabled?: boolean; id?: string }) {
+export function TextSizeField({ value, onChange, disabled, id = "text-size", description }: { value: number; onChange: (v: number) => void; disabled?: boolean; id?: string; description?: string }) {
   return (
     <FieldSet disabled={disabled}>
       <FieldLegend>Textstorlek</FieldLegend>
-      <FieldDescription>Gäller hela appen, både patientappen och fysioterapeutens vy.</FieldDescription>
-      <RadioGroup value={String(value)} onValueChange={(v) => onChange(Number(v))} aria-label="Textstorlek" className="grid-cols-2 sm:grid-cols-4">
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {/* Container query: four in a row only where there is room (settings dialog), two in the phone frame. */}
+      <div className="@container">
+      <RadioGroup value={String(value)} onValueChange={(v) => onChange(Number(v))} aria-label="Textstorlek" className="grid-cols-2 @lg:grid-cols-4">
         {TEXT_SIZES.map((s, i) => (
           <FieldLabel key={s.value} htmlFor={`${id}-${i}`}>
             <Field orientation="horizontal">
@@ -48,6 +50,7 @@ export function TextSizeField({ value, onChange, disabled, id = "text-size" }: {
           </FieldLabel>
         ))}
       </RadioGroup>
+      </div>
     </FieldSet>
   );
 }

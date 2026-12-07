@@ -102,7 +102,7 @@ function SettingsForm({ saving, setSaving, preview = <PhysioPreview />, onDone }
       </DialogHeader>
 
       <ThemeField value={themeDraft} onChange={setThemeDraft} disabled={saving} />
-      <TextSizeField id="settings-text-size" value={size} onChange={setSize} disabled={saving} />
+      <TextSizeField id="settings-text-size" value={size} onChange={setSize} disabled={saving} description="Gäller hela appen, både patientappen och fysioterapeutens vy." />
 
       <FieldSet>
         <FieldLegend>Förhandsvisning</FieldLegend>
