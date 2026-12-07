@@ -1,4 +1,5 @@
-import { ArrowCounterClockwiseIcon, CheckIcon, InfoIcon, PencilSimpleIcon, PlusIcon, TrashIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, ChatTextIcon, CheckIcon, FlagIcon, InfoIcon, PencilSimpleIcon, PlusIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Chip } from "@/components/common/Chip";
@@ -15,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import type { Effort, Exercise, Flag, Patient, ProgramItem } from "@/data/types";
@@ -74,6 +76,9 @@ export function LogSession({ patient, logId, fromRun, onClose }: Props) {
   const [initial] = useState(() => initialForm(patient, logId, fromRun));
   const [form, setForm] = useState<Form>(initial);
   const [confirmClose, setConfirmClose] = useState(false);
+  // UI only: whether the comment is being written (textarea + Klar) or is done (shown as a saved row).
+  const [noteEditing, setNoteEditing] = useState(false);
+  const finishNote = () => (form.note.trim() ? setNoteEditing(false) : set({ noteOpen: false, note: "" }));
   const lastPain = painInfo(patient)?.last.pain;
   const alreadyLogged = logsOn(patient, form.date).length;
 
@@ -183,12 +188,35 @@ export function LogSession({ patient, logId, fromRun, onClose }: Props) {
           <h4>
             4. Något speciellt? <span className="text-[.9rem] font-medium text-muted-foreground">Valfritt</span>
           </h4>
-          {form.noteOpen ? (
-            <Textarea autoFocus aria-label="Kommentar" className="mt-2" placeholder="T.ex. Jag var extra trött i dag" value={form.note} onChange={(e) => set({ note: e.target.value })} />
+          {form.noteOpen && !noteEditing && form.note.trim() ? (
+            <SavedRow
+              className="mt-2"
+              title="Din kommentar"
+              text={form.note}
+              onEdit={() => setNoteEditing(true)}
+              onRemove={() => set({ noteOpen: false, note: "" })}
+            />
+          ) : form.noteOpen ? (
+            <div className="mt-2 grid gap-2">
+              <Textarea
+                autoFocus
+                aria-label="Kommentar"
+                placeholder="T.ex. Jag var extra trött i dag"
+                value={form.note}
+                onChange={(e) => set({ note: e.target.value })}
+                onKeyDown={onEnter(finishNote)}
+              />
+              <DoneButton onClick={finishNote} />
+            </div>
           ) : (
             <>
               <p className="text-[.9rem] text-muted-foreground">Bara om något var annorlunda än vanligt. Allt annat syns redan för Erik.</p>
-              <Button size="sm" onClick={() => set({ noteOpen: true })}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  set({ noteOpen: true });
+                  setNoteEditing(true);
+                }}>
                 <PlusIcon className="size-4" />
                 Skriv en kommentar
               </Button>
@@ -227,6 +255,14 @@ interface LogExerciseProps {
 
 /** Sets done for one exercise, plus an optional flag. */
 function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps) {
+  // UI only: editing the flag, or showing it as done.
+  const [editing, setEditing] = useState(false);
+  const filled = !!value.flag || !!value.comment.trim();
+  const finish = () => (filled ? setEditing(false) : onChange({ open: false, flag: null, comment: "" }));
+  const remove = () => {
+    setEditing(false);
+    onChange({ open: false, flag: null, comment: "" });
+  };
   const step = exercise.unit === "sek" ? 5 : 1;
   const setAt = (k: number, v: number) => onChange({ sets: value.sets.map((x, i) => (i === k ? Math.max(0, Math.min(300, v)) : x)) });
   return (
@@ -263,7 +299,15 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
         <PlusIcon className="size-4" />
         Lägg till set
       </Button>
-      {value.open ? (
+      {value.open && !editing && filled ? (
+        <SavedRow
+          title={value.flag ?? "Kändes konstigt"}
+          text={value.comment.trim() || undefined}
+          icon={<FlagIcon />}
+          onEdit={() => setEditing(true)}
+          onRemove={remove}
+        />
+      ) : value.open ? (
         <div className="grid gap-2">
           <span className="text-[.9rem] font-bold" id={`flag-${item.exerciseId}`}>
             Vad var det som kändes konstigt?
@@ -275,16 +319,76 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
               </Chip>
             ))}
           </div>
-          <Input aria-label="Kort kommentar" placeholder="Kort kommentar (valfritt)" value={value.comment} onChange={(e) => onChange({ comment: e.target.value })} />
-          <Button size="sm" className="justify-self-start" onClick={() => onChange({ open: false, flag: null, comment: "" })}>
-            <TrashIcon className="size-4" /> Ta bort
-          </Button>
+          <Input aria-label="Kort kommentar" placeholder="Kort kommentar (valfritt)" value={value.comment} onChange={(e) => onChange({ comment: e.target.value })} onKeyDown={onEnter(finish)} />
+          <div className="flex flex-wrap gap-2">
+            <DoneButton onClick={finish} />
+            <Button size="sm" onClick={remove}>
+              <TrashIcon className="size-4" /> Ta bort
+            </Button>
+          </div>
         </div>
       ) : (
-        <Button size="sm" className="justify-self-start" onClick={() => onChange({ open: true })}>
-          <WarningCircleIcon className="size-4" /> Kändes något konstigt?
+        <Button
+          size="sm"
+          className="justify-self-start"
+          onClick={() => {
+            onChange({ open: true });
+            setEditing(true);
+          }}>
+          <FlagIcon className="size-4" /> Kändes något konstigt?
         </Button>
       )}
     </div>
+  );
+}
+
+/** Enter finishes the field; Shift+Enter still makes a new line in a textarea. */
+const onEnter = (done: () => void) => (e: KeyboardEvent) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    e.preventDefault();
+    done();
+  }
+};
+
+function DoneButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button size="sm" variant="default" className="justify-self-start" onClick={onClick}>
+      <CheckIcon className="size-4" weight="bold" /> Klar
+    </Button>
+  );
+}
+
+interface SavedRowProps {
+  title: string;
+  text?: string;
+  icon?: ReactNode;
+  className?: string;
+  onEdit: () => void;
+  onRemove: () => void;
+}
+
+/** A finished comment or flag: clearly done, with Ändra and Ta bort. */
+function SavedRow({ title, text, icon = <ChatTextIcon />, className, onEdit, onRemove }: SavedRowProps) {
+  return (
+    <Item variant="outline" size="sm" className={cn("bg-card", className)}>
+      <ItemMedia variant="icon" className="bg-success-soft text-success">
+        {icon}
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle className="flex items-center gap-1.5">
+          <CheckIcon className="size-4 text-success" weight="bold" />
+          {title}
+        </ItemTitle>
+        {text && <ItemDescription className="text-foreground">{text}</ItemDescription>}
+      </ItemContent>
+      <ItemActions>
+        <Button size="icon-sm" aria-label="Ändra" onClick={onEdit}>
+          <PencilSimpleIcon />
+        </Button>
+        <Button size="icon-sm" aria-label="Ta bort" onClick={onRemove}>
+          <TrashIcon />
+        </Button>
+      </ItemActions>
+    </Item>
   );
 }

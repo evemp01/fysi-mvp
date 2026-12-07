@@ -1,4 +1,4 @@
-import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, InfoIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
@@ -147,7 +147,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
                     setTicking(false);
                     setShowInstructions(true);
                   }}>
-                  <InfoIcon className="size-4" /> Hur gör jag?
+                  <PlayCircleIcon className="size-4" /> Hur gör jag?
                 </Button>
               </div>
 
