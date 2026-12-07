@@ -4,6 +4,7 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
 import { ScreenPage } from "@/components/common/ScreenPage";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
+import { ExercisePain } from "@/components/pain/ExercisePain";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import type { Patient } from "@/data/types";
@@ -14,12 +15,14 @@ import { ExerciseInstructionsDialog } from "./ExerciseInstructionsDialog";
 
 /** Reps (or seconds) done per set, per exercise. */
 export type SessionResult = Record<string, number[]>;
+/** Pain per exercise (0–10) given during the session. */
+export type SessionPain = Record<string, number>;
 
 interface Props {
   patient: Patient;
   onClose: () => void;
   /** Session finished (or stopped early): open the log with what was done. */
-  onLog: (result: SessionResult) => void;
+  onLog: (result: SessionResult, pain: SessionPain) => void;
   /** Leave the session to ask the physio about an exercise. */
   onAsk: (exerciseName: string) => void;
 }
@@ -31,6 +34,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
   const [index, setIndex] = useState(0);
   const [set, setSet] = useState(1);
   const [done, setDone] = useState<SessionResult>({});
+  const [pain, setPain] = useState<SessionPain>({});
   const [flash, setFlash] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -118,7 +122,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
               <h2>Bra jobbat, {patient.firstName}!</h2>
               <p className="text-muted-foreground">Passet är klart. Det du gjort är redan ifyllt i loggen, du behöver bara kontrollera.</p>
             </div>
-            <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done)}>
+            <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, pain)}>
               Logga passet
             </Button>
           </>
@@ -248,6 +252,21 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
                   </Button>
                 )}
               </div>
+              <div className="rounded-[18px] border bg-card p-3.5">
+                <ExercisePain
+                  exerciseName={exercise.name}
+                  value={pain[item.exerciseId] ?? null}
+                  limit={patient.painLimit}
+                  onChange={(v) =>
+                    setPain((prev) => {
+                      const next = { ...prev };
+                      if (v == null) delete next[item.exerciseId];
+                      else next[item.exerciseId] = v;
+                      return next;
+                    })
+                  }
+                />
+              </div>
             </>
           )
         )}
@@ -273,7 +292,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
         title="Avsluta passet?"
         description="Du har gjort en del av passet. Vill du logga det du har gjort?"
         confirmLabel="Logga det jag gjort"
-        onConfirm={() => onLog(done)}
+        onConfirm={() => onLog(done, pain)}
         altLabel="Avsluta utan att logga"
         onAlt={onClose}
         cancelLabel="Fortsätt träna"

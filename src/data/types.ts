@@ -75,6 +75,8 @@ export interface ExerciseResult {
   sets: number[];
   flag: Flag | null;
   comment: string;
+  /** Pain during this exercise, 0–10, if the patient gave one. */
+  pain?: number | null;
 }
 
 export interface SessionLog {

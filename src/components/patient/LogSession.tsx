@@ -24,7 +24,8 @@ import { TODAY, TODAY_KEY, addDays, capitalize, formatLong, fromKey, toKey } fro
 import { doseText, extraSessions, logsOn, painInfo, sessionsThisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useApp, useExercises } from "@/state/app-context";
-import type { SessionResult } from "./RunSession";
+import { ExercisePain } from "@/components/pain/ExercisePain";
+import type { SessionPain, SessionResult } from "./RunSession";
 
 const EFFORTS: Effort[] = ["Lätt", "Lagom", "Tungt"];
 
@@ -33,6 +34,7 @@ interface ItemForm {
   flag: Flag | null;
   comment: string;
   open: boolean;
+  pain: number | null;
 }
 
 interface Props {
@@ -41,19 +43,21 @@ interface Props {
   logId?: string;
   /** Filled in from a guided session. */
   fromRun?: SessionResult;
+  /** Pain per exercise given during the guided session. */
+  fromRunPain?: SessionPain;
   onClose: () => void;
 }
 
-function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult) {
+function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult, fromRunPain?: SessionPain) {
   const log = logId ? patient.logs.find((l) => l.id === logId) : undefined;
   const items: Record<string, ItemForm> = {};
   for (const it of patient.program.items) {
     const saved = log?.items[it.exerciseId];
     items[it.exerciseId] = fromRun
-      ? { sets: fromRun[it.exerciseId] ?? [], flag: null, comment: "", open: false }
+      ? { sets: fromRun[it.exerciseId] ?? [], flag: null, comment: "", open: false, pain: fromRunPain?.[it.exerciseId] ?? null }
       : saved
-        ? { sets: [...saved.sets], flag: saved.flag, comment: saved.comment, open: !!(saved.flag || saved.comment) }
-        : { sets: Array(it.sets).fill(it.reps), flag: null, comment: "", open: false };
+        ? { sets: [...saved.sets], flag: saved.flag, comment: saved.comment, open: !!(saved.flag || saved.comment), pain: saved.pain ?? null }
+        : { sets: Array(it.sets).fill(it.reps), flag: null, comment: "", open: false, pain: null };
   }
   return {
     date: log?.date ?? TODAY_KEY,
@@ -69,10 +73,10 @@ function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult) 
 }
 type Form = ReturnType<typeof initialForm>;
 
-export function LogSession({ patient, logId, fromRun, onClose }: Props) {
+export function LogSession({ patient, logId, fromRun, fromRunPain, onClose }: Props) {
   const { update } = useApp();
   const { getExercise } = useExercises();
-  const [initial] = useState(() => initialForm(patient, logId, fromRun));
+  const [initial] = useState(() => initialForm(patient, logId, fromRun, fromRunPain));
   const [form, setForm] = useState<Form>(initial);
   const [confirmClose, setConfirmClose] = useState(false);
   // UI only: whether the comment is being written (textarea + Klar) or is done (shown as a saved row).
@@ -85,7 +89,7 @@ export function LogSession({ patient, logId, fromRun, onClose }: Props) {
   const setItem = (id: string, changes: Partial<ItemForm>) => setForm((f) => ({ ...f, items: { ...f.items, [id]: { ...f.items[id], ...changes } } }));
 
   const save = () => {
-    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.open && (x.flag || x.comment.trim()) ? (x.flag ?? "Flaggad") : null, comment: x.open ? x.comment.trim() : "" }]));
+    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.open && (x.flag || x.comment.trim()) ? (x.flag ?? "Flaggad") : null, comment: x.open ? x.comment.trim() : "", pain: x.pain }]));
     const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items, pain: form.pain, area: form.area, type: form.type, note: form.note.trim(), effort: form.effort };
     const logs = [...patient.logs.filter((l) => l.id !== log.id), log].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     update((d) => void (d.patients[patient.id].logs = logs));
@@ -149,7 +153,7 @@ export function LogSession({ patient, logId, fromRun, onClose }: Props) {
           </p>
           {patient.program.items.map((it) => {
             const exercise = getExercise(it.exerciseId);
-            return exercise ? <LogExercise key={it.exerciseId} item={it} exercise={exercise} value={form.items[it.exerciseId]} note={patient.patientNotes[it.exerciseId]?.at(-1)?.text} onChange={(c) => setItem(it.exerciseId, c)} /> : null;
+            return exercise ? <LogExercise key={it.exerciseId} item={it} exercise={exercise} value={form.items[it.exerciseId]} note={patient.patientNotes[it.exerciseId]?.at(-1)?.text} painLimit={patient.painLimit} onChange={(c) => setItem(it.exerciseId, c)} /> : null;
           })}
         </Card>
 
@@ -249,11 +253,12 @@ interface LogExerciseProps {
   exercise: Exercise;
   value: ItemForm;
   note?: string;
+  painLimit: number;
   onChange: (changes: Partial<ItemForm>) => void;
 }
 
 /** Sets done for one exercise, plus an optional flag. */
-function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps) {
+function LogExercise({ item, exercise, value, note, painLimit, onChange }: LogExerciseProps) {
   // UI only: editing the flag, or showing it as done.
   const [editing, setEditing] = useState(false);
   const filled = !!value.flag || !!value.comment.trim();
@@ -298,6 +303,7 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
         <PlusIcon className="size-4" />
         Lägg till set
       </Button>
+      {value.sets.length > 0 && <ExercisePain exerciseName={exercise.name} value={value.pain} onChange={(pain) => onChange({ pain })} limit={painLimit} />}
       {value.open && !editing && filled ? (
         <SavedRow
           title={value.flag && value.flag !== "Flaggad" ? value.flag : "Flaggat"}

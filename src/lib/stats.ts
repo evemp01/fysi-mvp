@@ -141,7 +141,17 @@ export function exerciseStats(p: Patient, item: ProgramItem, days = 14) {
     avg: logs.length ? Math.round(logs.reduce((s, l) => s + amountDone(l.items[item.exerciseId]), 0) / logs.length) : null,
     flagCount: withFlag.length,
     lastFlag: last ? { date: last.date, flag: last.items[item.exerciseId].flag! } : null,
+    lastPain: lastExercisePain(logs, item.exerciseId),
   }
+}
+
+/** Latest pain the patient gave for one exercise (newest log that has one), or null. */
+function lastExercisePain(logs: SessionLog[], exerciseId: string) {
+  for (let i = logs.length - 1; i >= 0; i--) {
+    const pain = logs[i].items[exerciseId]?.pain
+    if (pain != null) return { date: logs[i].date, pain }
+  }
+  return null
 }
 
 export function patientStatus(p: Patient): [string, Tone] {
