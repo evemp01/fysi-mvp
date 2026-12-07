@@ -2,6 +2,7 @@ import { CaretRightIcon, CheckIcon, ClipboardTextIcon, PhoneIcon, PlayIcon } fro
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
+import { PatientDock } from "@/components/layout/PatientDock";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
 import { ExerciseRow } from "@/components/patient/ExerciseRow";
 import { WeekHeroCard } from "@/components/patient/WeekHeroCard";
@@ -64,12 +65,15 @@ export function TodayPage() {
 
       {!lastLog || moreToday ? (
         <>
-          <Button variant="default" size="lg" className="min-h-18 w-full text-[1.3rem] shadow-[0_6px_18px_-6px_var(--primary)]" onClick={() => navigate("session")}>
-            <PlayIcon weight="fill" className="size-6" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
+          {/* The start button sits fixed at the bottom (same place as Nästa elsewhere); logging without a session is the smaller choice up here. */}
+          <Button size="sm" className="justify-self-start" onClick={() => navigate("log")}>
+            <ClipboardTextIcon className="size-4" /> Redan tränat? Logga passet
           </Button>
-          <Button size="xl" className="w-full" onClick={() => navigate("log")}>
-            <ClipboardTextIcon className="size-5" /> Redan tränat? Logga passet
-          </Button>
+          <PatientDock>
+            <Button variant="default" size="xl" className="min-h-15 w-full text-[1.2rem]" onClick={() => navigate("session")}>
+              <PlayIcon weight="fill" className="size-6" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
+            </Button>
+          </PatientDock>
         </>
       ) : (
         <div className="-mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
