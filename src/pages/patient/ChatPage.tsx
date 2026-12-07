@@ -6,6 +6,7 @@ import { BookCallDialog } from "@/components/chat/BookCallDialog";
 import { MessageInfoDialog } from "@/components/chat/MessageInfoDialog";
 import { MessageThread } from "@/components/chat/MessageThread";
 import { PatientComposer } from "@/components/chat/PatientComposer";
+import { PatientDock } from "@/components/layout/PatientDock";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -85,9 +86,11 @@ export function ChatPage() {
           }}
         />
       ) : (
-        <Button variant="default" className="w-full" onClick={() => startDraft({ text: "" })}>
-          <ChatCircleIcon /> Skriv till Erik
-        </Button>
+        <PatientDock>
+          <Button variant="default" className="w-full" onClick={() => startDraft({ text: "" })}>
+            <ChatCircleIcon /> Skriv till Erik
+          </Button>
+        </PatientDock>
       )}
 
       {pending && (

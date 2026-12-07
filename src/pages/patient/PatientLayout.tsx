@@ -1,5 +1,7 @@
 import { ChatCircleIcon, HouseIcon, TrendUpIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
+import type { PatientOutletContext } from "@/components/layout/PatientDock";
 import { PatientSwitcher } from "@/components/layout/PatientSwitcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +22,7 @@ export function PatientLayout() {
   const patient = usePatient(patientId);
   const { pathname } = useLocation();
   const section = pathname.split("/")[3] ?? "";
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
   // Guided session and logging are focused pages: their own back button, no greeting or bottom menu.
   const focus = section === "session" || section === "log";
   const title = section === "progress" ? "Dina framsteg" : section === "chat" ? "Chatt" : section === "profile" ? "Din profil" : `Hej ${patient.firstName}!`;
@@ -48,11 +51,14 @@ export function PatientLayout() {
       )}
 
       <div className={cn("grid flex-1 content-start gap-3.5 px-4 pb-4.5", focus ? "pt-4.5" : "pt-3")}>
-        <Outlet />
+        <Outlet context={{ dock } satisfies PatientOutletContext} />
       </div>
 
+      {/* Sticky bottom: a dock for page actions (PatientDock, e.g. "Skriv till Erik") above the menu. */}
+      <div className="sticky bottom-0 z-10">
+      <div ref={setDock} className="bg-background/95 px-4 py-2.5 backdrop-blur empty:hidden" />
       {!focus && (
-      <nav aria-label="Patientmeny" className="sticky bottom-0 grid grid-cols-3 border-t bg-card">
+      <nav aria-label="Patientmeny" className="grid grid-cols-3 border-t bg-card">
         {TABS.map(({ to, label, icon: Icon }) => (
           <NavLink key={label} to={to} end className={({ isActive }) => cn("group relative grid min-h-16.5 justify-items-center gap-0.5 px-1 pt-2 pb-3 text-[.9rem] font-bold", isActive ? "text-brand" : "text-muted-foreground")}>
             <span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-brand-muted">
@@ -68,6 +74,7 @@ export function PatientLayout() {
         ))}
       </nav>
       )}
+      </div>
     </div>
     </>
   );
