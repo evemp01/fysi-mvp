@@ -1,6 +1,7 @@
-import { CaretRightIcon, ChatCircleIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { SheetDialog } from "@/components/common/Sheet";
 import { ExerciseThumbnail } from "@/components/exercise/ExerciseThumbnail";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
@@ -48,7 +49,6 @@ export function TodayPage() {
   const moreToday = severalPerDay(patient.program) && todaysLogs.length < perDay;
   const canStart = !lastLog || moreToday;
   const latestFromErik = patient.messages.findLast((m) => m.from === "physio");
-  const tip = items.map((it) => patient.patientNotes[it.exerciseId]?.at(-1)?.text).find(Boolean);
 
   return (
     <>
@@ -72,7 +72,7 @@ export function TodayPage() {
             <ExerciseThumbnail key={e.id} exercise={e} className="w-full" />
           ))}
         </button>
-        {lastLog ? (
+        {lastLog && (
           <span className="flex items-center gap-2 text-[.95rem]">
             <span className="grid size-6 flex-none place-items-center rounded-full bg-success text-white">
               <CheckIcon className="size-3.5" weight="bold" />
@@ -80,8 +80,6 @@ export function TodayPage() {
             {todaysLogs.length === 1 ? "Du har tränat i dag" : `Du har tränat ${todaysLogs.length} pass i dag`}
             {lastLog.pain != null && <span className="text-muted-foreground">· smärta {lastLog.pain}/10</span>}
           </span>
-        ) : (
-          tip && <span className="text-[.95rem] text-warning-foreground">Ditt tips: {tip}</span>
         )}
         {patient.booking && (
           <span className="flex items-center gap-2 text-[.95rem] text-muted-foreground">
@@ -119,17 +117,17 @@ export function TodayPage() {
       </Card>
 
       {latestFromErik && !patient.seenByPatient && (
-        <Item asChild variant="outline" size="sm" className="rounded-2xl bg-card">
+        <Item asChild variant="outline" className="rounded-2xl border-warning/45 bg-warning-soft [a]:hover:bg-warning-soft">
           <Link to="chat">
-            <ItemMedia variant="icon" className="bg-brand-muted text-brand">
-              <ChatCircleIcon weight="fill" />
+            <ItemMedia>
+              <InitialsAvatar className="size-10">E</InitialsAvatar>
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>Nytt meddelande från Erik</ItemTitle>
-              <ItemDescription className="line-clamp-1">{latestFromErik.text}</ItemDescription>
+              <ItemTitle>Nytt från Erik</ItemTitle>
+              <ItemDescription className="line-clamp-2 text-foreground">{latestFromErik.text}</ItemDescription>
             </ItemContent>
             <ItemActions>
-              <CaretRightIcon className="size-5 text-muted-foreground" />
+              <CaretRightIcon className="size-5.5 text-muted-foreground" />
             </ItemActions>
           </Link>
         </Item>
