@@ -77,6 +77,9 @@ export interface ExerciseResult {
   comment: string;
   /** Pain during this exercise, 0–10, if the patient gave one. */
   pain?: number | null;
+  /** Where and how this exercise hurt (body-map regions, pain types), if the patient showed it. */
+  area?: string[];
+  type?: string[];
 }
 
 export interface SessionLog {

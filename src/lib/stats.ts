@@ -149,7 +149,7 @@ export function exerciseStats(p: Patient, item: ProgramItem, days = 14) {
 function lastExercisePain(logs: SessionLog[], exerciseId: string) {
   for (let i = logs.length - 1; i >= 0; i--) {
     const pain = logs[i].items[exerciseId]?.pain
-    if (pain != null) return { date: logs[i].date, pain }
+    if (pain != null) return { date: logs[i].date, pain, area: logs[i].items[exerciseId].area ?? [] }
   }
   return null
 }

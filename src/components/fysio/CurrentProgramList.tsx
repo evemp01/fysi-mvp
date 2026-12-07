@@ -46,7 +46,7 @@ export function CurrentProgramList({ patient }: { patient: Patient }) {
                   )}
                   {s.lastPain && (
                     <span className={cn("text-[.9rem]", s.lastPain.pain > patient.painLimit ? "font-bold text-danger" : "text-muted-foreground")}>
-                      Smärta i övningen senast {s.lastPain.pain}/10, {formatShort(fromKey(s.lastPain.date))}
+                      Smärta i övningen senast {s.lastPain.pain}/10{s.lastPain.area.length > 0 && ` (${s.lastPain.area.join(", ").toLowerCase()})`}, {formatShort(fromKey(s.lastPain.date))}
                     </span>
                   )}
                 </ItemContent>

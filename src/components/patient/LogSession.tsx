@@ -24,6 +24,7 @@ import { doseText, extraSessions, logsOn, painInfo, sessionsThisWeek } from "@/l
 import { cn } from "@/lib/utils";
 import { useApp, useExercises } from "@/state/app-context";
 import { ExercisePain } from "@/components/pain/ExercisePain";
+import { NO_PAIN, type ExercisePainValue } from "@/lib/pain";
 import type { SessionPain, SessionResult } from "./RunSession";
 
 const EFFORTS: Effort[] = ["Lätt", "Lagom", "Tungt"];
@@ -33,7 +34,7 @@ interface ItemForm {
   flag: Flag | null;
   comment: string;
   open: boolean;
-  pain: number | null;
+  pain: ExercisePainValue;
 }
 
 interface Props {
@@ -53,10 +54,10 @@ function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult, 
   for (const it of patient.program.items) {
     const saved = log?.items[it.exerciseId];
     items[it.exerciseId] = fromRun
-      ? { sets: fromRun[it.exerciseId] ?? [], flag: null, comment: "", open: false, pain: fromRunPain?.[it.exerciseId] ?? null }
+      ? { sets: fromRun[it.exerciseId] ?? [], flag: null, comment: "", open: false, pain: fromRunPain?.[it.exerciseId] ?? NO_PAIN }
       : saved
-        ? { sets: [...saved.sets], flag: saved.flag, comment: saved.comment, open: !!(saved.flag || saved.comment), pain: saved.pain ?? null }
-        : { sets: Array(it.sets).fill(it.reps), flag: null, comment: "", open: false, pain: null };
+        ? { sets: [...saved.sets], flag: saved.flag, comment: saved.comment, open: !!(saved.flag || saved.comment), pain: { pain: saved.pain ?? null, area: saved.area ?? [], type: saved.type ?? [] } }
+        : { sets: Array(it.sets).fill(it.reps), flag: null, comment: "", open: false, pain: NO_PAIN };
   }
   return {
     date: log?.date ?? TODAY_KEY,
@@ -88,8 +89,8 @@ export function LogSession({ patient, logId, fromRun, fromRunPain, onClose }: Pr
   const setItem = (id: string, changes: Partial<ItemForm>) => setForm((f) => ({ ...f, items: { ...f.items, [id]: { ...f.items[id], ...changes } } }));
 
   const save = () => {
-    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.open && (x.flag || x.comment.trim()) ? (x.flag ?? "Flaggad") : null, comment: x.open ? x.comment.trim() : "", pain: x.pain }]));
-    const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items, pain: form.pain, area: form.area, type: form.type, note: form.note.trim(), effort: form.effort };
+    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.open && (x.flag || x.comment.trim()) ? (x.flag ?? "Flaggad") : null, comment: x.open ? x.comment.trim() : "", pain: x.pain.pain, area: x.pain.area, type: x.pain.type }]));
+    const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items, pain: form.pain, ...withExerciseAreas(form), note: form.note.trim(), effort: form.effort };
     const logs = [...patient.logs.filter((l) => l.id !== log.id), log].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     update((d) => void (d.patients[patient.id].logs = logs));
     const done = sessionsThisWeek({ ...patient, logs });
@@ -389,4 +390,13 @@ function SavedRow({ title, text, icon = <ChatTextIcon />, className, onEdit, onR
       </ItemActions>
     </Item>
   );
+}
+
+/** The log's body map also gets the places marked per exercise, so the physio's pain map shows them. */
+function withExerciseAreas(form: Form) {
+  const items = Object.values(form.items).filter((x) => x.pain.pain);
+  return {
+    area: [...new Set([...form.area, ...items.flatMap((x) => x.pain.area)])],
+    type: [...new Set([...form.type, ...items.flatMap((x) => x.pain.type)])],
+  };
 }

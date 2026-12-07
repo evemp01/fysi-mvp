@@ -5,6 +5,7 @@ import { NumberInput } from "@/components/common/NumberInput";
 import { ScreenPage } from "@/components/common/ScreenPage";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import { ExercisePain } from "@/components/pain/ExercisePain";
+import { NO_PAIN, type ExercisePainValue } from "@/lib/pain";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import type { Patient } from "@/data/types";
@@ -15,8 +16,8 @@ import { ExerciseInstructionsDialog } from "./ExerciseInstructionsDialog";
 
 /** Reps (or seconds) done per set, per exercise. */
 export type SessionResult = Record<string, number[]>;
-/** Pain per exercise (0–10) given during the session. */
-export type SessionPain = Record<string, number>;
+/** Pain per exercise given during the session. */
+export type SessionPain = Record<string, ExercisePainValue>;
 
 interface Props {
   patient: Patient;
@@ -255,12 +256,12 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
               <div className="rounded-[18px] border bg-card p-3.5">
                 <ExercisePain
                   exerciseName={exercise.name}
-                  value={pain[item.exerciseId] ?? null}
+                  value={pain[item.exerciseId] ?? NO_PAIN}
                   limit={patient.painLimit}
                   onChange={(v) =>
                     setPain((prev) => {
                       const next = { ...prev };
-                      if (v == null) delete next[item.exerciseId];
+                      if (v.pain == null) delete next[item.exerciseId];
                       else next[item.exerciseId] = v;
                       return next;
                     })
