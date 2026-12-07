@@ -334,7 +334,7 @@ function LogExercise({ item, exercise, value, note, painLimit, onChange }: LogEx
             onChange({ open: true });
             setEditing(true);
           }}>
-          <FlagIcon className="size-4" /> Flagga att något kändes konstigt
+          <FlagIcon className="size-4" /> Flagga att det kändes konstigt
         </Button>
       )}
     </div>
