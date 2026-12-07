@@ -11,6 +11,9 @@ import { PatientProfileLayout } from "@/pages/fysio/profile/PatientProfileLayout
 import { ProgramTab } from "@/pages/fysio/profile/ProgramTab";
 import { ChatPage } from "@/pages/patient/ChatPage";
 import { PatientLayout } from "@/pages/patient/PatientLayout";
+import { LogPage } from "@/pages/patient/LogPage";
+import { ProfilePage } from "@/pages/patient/ProfilePage";
+import { SessionPage } from "@/pages/patient/SessionPage";
 import { ProgressPage } from "@/pages/patient/ProgressPage";
 import { TodayPage } from "@/pages/patient/TodayPage";
 import { SettingsPage } from "@/pages/SettingsPage";
@@ -29,6 +32,9 @@ export const router = createHashRouter([
           { index: true, element: <TodayPage /> },
           { path: "progress", element: <ProgressPage /> },
           { path: "chat", element: <ChatPage /> },
+          { path: "profile", element: <ProfilePage /> },
+          { path: "session", element: <SessionPage /> },
+          { path: "log", element: <LogPage /> },
         ],
       },
       {

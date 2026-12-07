@@ -4,8 +4,6 @@ import { Link, useNavigate, useParams } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
 import { ExerciseRow } from "@/components/patient/ExerciseRow";
-import { LogSessionDialog } from "@/components/patient/LogSessionDialog";
-import { RunSessionDialog, type SessionResult } from "@/components/patient/RunSessionDialog";
 import { WeekHeroCard } from "@/components/patient/WeekHeroCard";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -14,15 +12,11 @@ import { TODAY_KEY } from "@/lib/dates";
 import { logsOn, severalPerDay, shareDone } from "@/lib/stats";
 import { usePatient, useExercises } from "@/state/app-context";
 
-type LogDialog = { logId?: string; fromRun?: SessionResult };
-
 export function TodayPage() {
   const patient = usePatient(useParams().patientId);
   const { getExercise } = useExercises();
   const navigate = useNavigate();
   const [instructionsFor, setInstructionsFor] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
-  const [log, setLog] = useState<LogDialog | null>(null);
   const askAbout = (name: string) => navigate("chat", { state: { prefill: `Fråga om ${name.toLowerCase()}: ` } });
 
   if (!patient.program.items.length)
@@ -61,7 +55,7 @@ export function TodayPage() {
             </ItemDescription>
           </ItemContent>
           <ItemActions>
-            <Button size="sm" onClick={() => setLog({ logId: lastLog.id })}>
+            <Button size="sm" onClick={() => navigate(`log?id=${lastLog.id}`)}>
               Ändra
             </Button>
           </ItemActions>
@@ -70,19 +64,19 @@ export function TodayPage() {
 
       {!lastLog || moreToday ? (
         <>
-          <Button variant="default" size="lg" className="w-full" onClick={() => setRunning(true)}>
+          <Button variant="default" size="lg" className="w-full" onClick={() => navigate("session")}>
             <PlayIcon weight="fill" className="" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
           </Button>
-          <Button size="xl" className="w-full" onClick={() => setLog({})}>
+          <Button size="xl" className="w-full" onClick={() => navigate("log")}>
             <ClipboardTextIcon className="size-5" /> Redan tränat? Logga passet
           </Button>
         </>
       ) : (
         <div className="-mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-          <Button size="sm" onClick={() => setRunning(true)}>
+          <Button size="sm" onClick={() => navigate("session")}>
             <PlayIcon weight="fill" className="size-4" /> Träna ett pass till
           </Button>
-          <Button size="sm" onClick={() => setLog({})}>
+          <Button size="sm" onClick={() => navigate("log")}>
             <ClipboardTextIcon className="size-4" /> Logga ett pass till
           </Button>
         </div>
@@ -138,18 +132,6 @@ export function TodayPage() {
       )}
 
       <ExerciseInstructionsDialog patient={patient} exerciseId={instructionsFor} onClose={() => setInstructionsFor(null)} onAsk={askAbout} />
-      {running && (
-        <RunSessionDialog
-          patient={patient}
-          onAsk={askAbout}
-          onClose={() => setRunning(false)}
-          onLog={(fromRun) => {
-            setRunning(false);
-            setLog({ fromRun });
-          }}
-        />
-      )}
-      {log && <LogSessionDialog patient={patient} logId={log.logId} fromRun={log.fromRun} onClose={() => setLog(null)} />}
     </>
   );
 }

@@ -7,7 +7,7 @@ import { Disclosure } from "@/components/common/Disclosure";
 import { Alert } from "@/components/ui/alert";
 import { Stepper } from "@/components/common/Stepper";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
-import { SheetDialog } from "@/components/common/Sheet";
+import { ScreenPage } from "@/components/common/ScreenPage";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
 import { PainPicker } from "@/components/pain/PainPicker";
 import { VasScale } from "@/components/pain/VasScale";
@@ -22,7 +22,7 @@ import { TODAY, TODAY_KEY, addDays, capitalize, formatLong, fromKey, toKey } fro
 import { doseText, extraSessions, logsOn, painInfo, sessionsThisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useApp, useExercises } from "@/state/app-context";
-import type { SessionResult } from "./RunSessionDialog";
+import type { SessionResult } from "./RunSession";
 
 const FLAGS: Flag[] = ["Gjorde ont", "Kändes fel", "För tungt", "För lätt"];
 const EFFORTS: Effort[] = ["Lätt", "Lagom", "Tungt"];
@@ -68,7 +68,7 @@ function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult) 
 }
 type Form = ReturnType<typeof initialForm>;
 
-export function LogSessionDialog({ patient, logId, fromRun, onClose }: Props) {
+export function LogSession({ patient, logId, fromRun, onClose }: Props) {
   const { update } = useApp();
   const { getExercise } = useExercises();
   const [initial] = useState(() => initialForm(patient, logId, fromRun));
@@ -98,7 +98,7 @@ export function LogSessionDialog({ patient, logId, fromRun, onClose }: Props) {
 
   return (
     <>
-      <SheetDialog open onClose={requestClose} title={logId ? "Ändra passet" : "Logga ditt pass"}>
+      <ScreenPage title={logId ? "Ändra passet" : "Logga ditt pass"} onBack={requestClose}>
         {!logId && !form.otherDate && alreadyLogged > 0 && (
           <Alert variant="info" className="text-[.9rem]">
             <InfoIcon />
@@ -200,7 +200,7 @@ export function LogSessionDialog({ patient, logId, fromRun, onClose }: Props) {
           <CheckIcon className="size-5" weight="bold" /> Spara och skicka till Erik
         </Button>
         <p className="text-center text-[.9rem] text-muted-foreground">Erik ser din logg direkt i sin översikt.</p>
-      </SheetDialog>
+      </ScreenPage>
 
       <ConfirmDialog
         open={confirmClose}

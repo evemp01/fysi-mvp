@@ -2,7 +2,7 @@ import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, InfoIcon, MinusIc
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
-import { SheetDialog } from "@/components/common/Sheet";
+import { ScreenPage } from "@/components/common/ScreenPage";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -25,7 +25,7 @@ interface Props {
 }
 
 /** Guided session: one exercise and set at a time, with a timer for timed exercises. */
-export function RunSessionDialog({ patient, onClose, onLog, onAsk }: Props) {
+export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
   const { getExercise } = useExercises();
   const items = patient.program.items;
   const [index, setIndex] = useState(0);
@@ -108,7 +108,7 @@ export function RunSessionDialog({ patient, onClose, onLog, onAsk }: Props) {
 
   return (
     <>
-      <SheetDialog open onClose={requestClose} title="Träningspass">
+      <ScreenPage title="Träningspass" onBack={requestClose}>
         {finished ? (
           <>
             <div className="grid justify-items-center gap-2 py-5 text-center">
@@ -251,7 +251,7 @@ export function RunSessionDialog({ patient, onClose, onLog, onAsk }: Props) {
             </>
           )
         )}
-      </SheetDialog>
+      </ScreenPage>
       <ExerciseInstructionsDialog
         patient={patient}
         exerciseId={showInstructions && exercise ? exercise.id : null}
