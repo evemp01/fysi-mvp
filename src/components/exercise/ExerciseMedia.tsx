@@ -6,19 +6,21 @@ import { DemoPlayer } from "./DemoPlayer";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { MediaGallery } from "./MediaGallery";
 import { MissingImage } from "./ExerciseThumbnail";
+import { cn } from "@/lib/utils";
 
 /**
  * What to show at the top of an exercise: the physio's own video for this patient,
  * the exercise's uploaded media, or the animated figure.
  */
-export function ExerciseMedia({ exercise, item, compact }: { exercise: Exercise; item?: ProgramItem; compact?: boolean }) {
+/** `fill`: fill the parent's height instead of a fixed aspect ratio (guided session, so it fits without scrolling). */
+export function ExerciseMedia({ exercise, item, compact, fill }: { exercise: Exercise; item?: ProgramItem; compact?: boolean; fill?: boolean }) {
   if (item?.media?.length)
     return (
       <>
         <Alert variant="brand" className="px-3 py-2 text-[.9rem]">
           <VideoCameraIcon />
           <AlertDescription>
-            <strong>VideoCameraIcon från Erik</strong>, gjord för dig
+            <strong>Video från Erik</strong>, gjord för dig
           </AlertDescription>
         </Alert>
         <MediaGallery items={item.media} title={exercise.name} />
@@ -38,7 +40,7 @@ export function ExerciseMedia({ exercise, item, compact }: { exercise: Exercise;
     );
   if (compact)
     return (
-      <div className="aspect-16/10 rounded-[18px] bg-brand-soft">
+      <div className={cn("rounded-[18px] bg-brand-soft", fill ? "grid min-h-0 flex-1 place-items-center [&>svg]:size-full" : "aspect-16/10")}>
         <ExerciseFigure pose={exercise.pose} animated />
       </div>
     );

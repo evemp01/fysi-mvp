@@ -1,4 +1,4 @@
-import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, ArrowLeftIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
@@ -6,7 +6,6 @@ import { ScreenPage } from "@/components/common/ScreenPage";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import { EMPTY_CHECK, type ExerciseCheckValue } from "@/lib/pain";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
 import type { Patient } from "@/data/types";
 import { formatClock } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -133,151 +132,146 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
             goToExercise(index + 1);
           }}
         />
+      ) : finished || !exercise ? (
+        <ScreenPage title="Träningspass" onBack={requestClose}>
+          <div className="grid justify-items-center gap-2 py-5 text-center">
+            <span className="grid size-19 place-items-center rounded-full bg-success text-white">
+              <CheckIcon className="size-10" weight="bold" />
+            </span>
+            <h2>Bra jobbat, {patient.firstName}!</h2>
+            <p className="text-muted-foreground">Passet är klart. Nu några snabba frågor, sedan är det skickat till Erik.</p>
+          </div>
+          <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, checks)}>
+            Fortsätt
+          </Button>
+        </ScreenPage>
       ) : (
-      <ScreenPage title="Träningspass" onBack={requestClose}>
-        {finished ? (
-          <>
-            <div className="grid justify-items-center gap-2 py-5 text-center">
-              <span className="grid size-19 place-items-center rounded-full bg-success text-white">
-                <CheckIcon className="size-10" weight="bold" />
+        // One screen, no scrolling: the picture shrinks to fit, the set and buttons stay at the bottom.
+        <div className="-mb-4.5 flex min-h-0 flex-1 flex-col text-[1.0625rem]">
+          <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <Button size="sm" onClick={requestClose}>
+                <ArrowLeftIcon className="size-4" /> Avsluta
+              </Button>
+              <span className="text-[.9rem] text-muted-foreground tabular-nums">
+                Övning {index + 1} av {items.length}
               </span>
-              <h2>Bra jobbat, {patient.firstName}!</h2>
-              <p className="text-muted-foreground">Passet är klart. Nu några snabba frågor, sedan är det skickat till Erik.</p>
+              <Button size="sm" onClick={() => goToExercise(index + 1)}>
+                <SkipForwardIcon className="size-4" /> Hoppa över
+              </Button>
             </div>
-            <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, checks)}>
-              Fortsätt
-            </Button>
-          </>
-        ) : (
-          exercise && (
-            <>
-              <div className="flex gap-1" aria-hidden="true">
-                {items.map((_, i) => (
-                  <i key={i} className={cn("h-1.5 flex-1 rounded-md", i < index ? "bg-success" : i === index ? "bg-brand" : "bg-border")} />
-                ))}
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[.9rem] text-muted-foreground">
-                  Övning {index + 1} av {items.length}
-                </span>
-                <Button size="sm" onClick={() => goToExercise(index + 1)}>
-                  <SkipForwardIcon className="size-4" /> Hoppa över
-                </Button>
-              </div>
-              <ExerciseMedia exercise={exercise} item={item} compact />
-              <div className="flex items-center justify-between gap-3">
-                <h2>{exercise.name}</h2>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setTicking(false);
-                    setShowInstructions(true);
-                  }}>
-                  <PlayCircleIcon className="size-4" /> Hur gör jag?
-                </Button>
-              </div>
+            <div className="flex gap-1" aria-hidden="true">
+              {items.map((_, i) => (
+                <i key={i} className={cn("h-1.5 flex-1 rounded-md", i < index ? "bg-success" : i === index ? "bg-brand" : "bg-border")} />
+              ))}
+            </div>
 
-              <div
-                className={cn(
-                  "grid justify-items-center gap-2.5 rounded-[18px] border bg-card p-4 text-center",
-                  flash && "animate-[flash_.6s_ease-out] motion-reduce:animate-none",
-                )}>
+            <div className="flex min-h-28 flex-1 flex-col overflow-hidden rounded-[18px]">
+              <ExerciseMedia exercise={exercise} item={item} compact fill />
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[1.4rem] leading-tight">{exercise.name}</h2>
+              <Button
+                size="sm"
+                className="flex-none"
+                onClick={() => {
+                  setTicking(false);
+                  setShowInstructions(true);
+                }}>
+                <PlayCircleIcon className="size-4" /> Hur gör jag?
+              </Button>
+            </div>
+
+            <div
+              className={cn(
+                "grid justify-items-center gap-2 rounded-[18px] border bg-card px-4 py-3 text-center",
+                flash && "animate-[flash_.6s_ease-out] motion-reduce:animate-none",
+              )}>
+              <div className="flex items-center gap-2.5">
                 <span className="text-[1.05rem] font-extrabold text-brand">
                   Set {set} av {item.sets}
                 </span>
-                <div className="flex justify-center gap-2" aria-hidden="true">
+                <div className="flex gap-1.5" aria-hidden="true">
                   {Array.from({ length: item.sets }, (_, k) => (
                     <i
                       key={k}
                       className={cn(
-                        "grid size-7.5 place-items-center rounded-full border-2 bg-card",
+                        "grid size-5 place-items-center rounded-full border-2 bg-card",
                         k < set - 1 && "border-success bg-success text-white",
-                        k === set - 1 && "border-brand shadow-[0_0_0_3px_var(--brand-muted)]",
+                        k === set - 1 && "border-brand shadow-[0_0_0_2px_var(--brand-muted)]",
                       )}>
-                      {k < set - 1 && <CheckIcon className="size-4" weight="bold" />}
+                      {k < set - 1 && <CheckIcon className="size-3" weight="bold" />}
                     </i>
                   ))}
                 </div>
-
-                {timed ? (
-                  <>
-                    <span
-                      className={cn("text-[3.2rem] leading-none font-extrabold tracking-[-0.03em] tabular-nums", secondsLeft <= 0 && "text-success")}>
-                      {secondsLeft <= 0 ? "Klart!" : formatClock(secondsLeft)}
-                    </span>
-                    <span className="text-[.9rem] text-muted-foreground">
-                      {secondsLeft <= 0 ? "Tiden är ute." : `Håll i ${item.reps} sekunder. Starta timern när du är redo.`}
-                    </span>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {secondsLeft > 0 && (
-                        <Button variant={running ? "outline" : "default"} className="min-w-32.5" onClick={() => setTicking(!running)}>
-                          {running ? (
-                            <>
-                              <PauseIcon weight="fill" className="size-4" /> Pausa
-                            </>
-                          ) : started ? (
-                            <>
-                              <PlayIcon weight="fill" className="size-4" /> Fortsätt
-                            </>
-                          ) : (
-                            <>
-                              <PlayIcon weight="fill" className="size-4" /> Starta timer
-                            </>
-                          )}
-                        </Button>
-                      )}
-                      {(started || running) && (
-                        <Button
-                          className="min-w-32.5"
-                          onClick={() => {
-                            setTicking(false);
-                            setSecondsLeft(item.reps);
-                          }}>
-                          <ArrowCounterClockwiseIcon className="size-4" /> Starta om
-                        </Button>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <span className="flex items-baseline">
-                      <NumberInput
-                        value={reps}
-                        onChange={setReps}
-                        label="Antal repetitioner"
-                        className="h-auto w-[2.2em] rounded-none border-b-2 border-dashed text-[3.2rem] tracking-[-0.03em] focus-visible:border-brand focus-visible:bg-transparent"
-                      />
-                      <small className="text-[1.1rem] font-bold text-muted-foreground"> rep</small>
-                    </span>
-                    <ButtonGroup>
-                      <Button aria-label="Färre repetitioner" onClick={() => setReps(Math.max(0, reps - 1))}>
-                        <MinusIcon className="size-4.5" /> 1
-                      </Button>
-                      <Button aria-label="Fler repetitioner" onClick={() => setReps(reps + 1)}>
-                        <PlusIcon className="size-4.5" /> 1
-                      </Button>
-                    </ButtonGroup>
-                    <span className="text-[.9rem] text-muted-foreground">
-                      Gjorde du fler eller färre? Tryck på siffran och skriv, eller använd − och +.
-                    </span>
-                  </>
-                )}
-
-                <Button variant="default" size="xl" className="w-full" onClick={completeSet}>
-                  <CheckIcon className="size-5" weight="bold" />
-                  {set < item.sets ? `Set ${set} klart` : index < items.length - 1 ? "Klar, nästa övning" : "Klar, avsluta passet"}
-                </Button>
-                {set < item.sets && (
-                  <Button className="w-full" onClick={completeExercise}>
-                    Hela övningen klar, gå till {index < items.length - 1 ? "nästa övning" : "slutet"}
-                    <CaretRightIcon className="size-4.5" />
-                  </Button>
-                )}
               </div>
-            </>
-          )
-        )}
-      </ScreenPage>
+
+              {timed ? (
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                  <span className={cn("text-[2.6rem] leading-none font-extrabold tracking-[-0.03em] tabular-nums", secondsLeft <= 0 && "text-success")}>
+                    {secondsLeft <= 0 ? "Klart!" : formatClock(secondsLeft)}
+                  </span>
+                  {secondsLeft > 0 && (
+                    <Button variant={running ? "outline" : "default"} onClick={() => setTicking(!running)}>
+                      {running ? (
+                        <>
+                          <PauseIcon weight="fill" className="size-4" /> Pausa
+                        </>
+                      ) : (
+                        <>
+                          <PlayIcon weight="fill" className="size-4" /> {started ? "Fortsätt" : "Starta timer"}
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  {(started || running) && (
+                    <Button
+                      size="icon"
+                      aria-label="Starta om timern"
+                      onClick={() => {
+                        setTicking(false);
+                        setSecondsLeft(item.reps);
+                      }}>
+                      <ArrowCounterClockwiseIcon className="size-4" />
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <Button size="icon" className="size-11 rounded-full" aria-label="Färre repetitioner" onClick={() => setReps(Math.max(0, reps - 1))}>
+                    <MinusIcon className="size-5" />
+                  </Button>
+                  <span className="flex items-baseline">
+                    <NumberInput
+                      value={reps}
+                      onChange={setReps}
+                      label="Antal repetitioner. Gjorde du fler eller färre? Skriv antalet eller använd minus och plus."
+                      className="h-auto w-[2.2em] rounded-none border-b-2 border-dashed text-[2.6rem] tracking-[-0.03em] focus-visible:border-brand focus-visible:bg-transparent"
+                    />
+                    <small className="text-[1.05rem] font-bold text-muted-foreground"> rep</small>
+                  </span>
+                  <Button size="icon" className="size-11 rounded-full" aria-label="Fler repetitioner" onClick={() => setReps(reps + 1)}>
+                    <PlusIcon className="size-5" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="-mx-4 grid flex-none gap-2 border-t bg-background px-4 pt-3 pb-4.5">
+            {set < item.sets && (
+              <Button className="w-full" onClick={completeExercise}>
+                Hela övningen klar
+                <CaretRightIcon className="size-4.5" />
+              </Button>
+            )}
+            <Button variant="default" size="xl" className="w-full" onClick={completeSet}>
+              <CheckIcon className="size-5" weight="bold" />
+              {set < item.sets ? `Set ${set} klart` : index < items.length - 1 ? "Klar, nästa övning" : "Klar, avsluta passet"}
+            </Button>
+          </div>
+        </div>
       )}
       <ExerciseInstructionsDialog
         patient={patient}
