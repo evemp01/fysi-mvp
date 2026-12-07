@@ -8,7 +8,7 @@ function Segments({ total, done }: { total: number; done: number }) {
   return (
     <div className="flex gap-1.5" aria-hidden="true">
       {Array.from({ length: Math.max(total, done) }, (_, i) => (
-        <i key={i} className={cn("h-2.5 flex-1 rounded-full bg-white/20", i < done && "bg-warning")} />
+        <i key={i} className={cn("h-2.5 flex-1 rounded-full bg-muted", i < done && "bg-primary")} />
       ))}
     </div>
   );
@@ -62,18 +62,18 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
           };
 
   return (
-    <div className="grid gap-2.5 rounded-[22px] bg-hero px-4.5 pt-4 pb-4 text-white">
+    <div className="grid gap-2.5 rounded-[22px] border bg-card px-4.5 pt-4 pb-4 text-card-foreground">
       <div className="flex items-center justify-between gap-3">
-        <span className="opacity-85">{view.label}</span>
-        <span className="rounded-full bg-warning px-2.5 py-0.75 text-[.82rem] font-extrabold whitespace-nowrap text-[#2a1a00]">
+        <span className="text-muted-foreground">{view.label}</span>
+        <span className="rounded-full bg-brand-muted px-2.5 py-0.75 text-[.82rem] font-extrabold whitespace-nowrap text-brand">
           Vecka {programWeek(patient)} av {patient.weeks}
         </span>
       </div>
       <div>
-        <span className="text-[2.2rem] leading-none font-extrabold tracking-[-0.03em]">{view.big}</span> <span className="opacity-85">{view.unit}</span>
+        <span className="text-[2.2rem] leading-none font-extrabold tracking-[-0.03em]">{view.big}</span> <span className="text-muted-foreground">{view.unit}</span>
       </div>
       <Segments total={view.dots[0]} done={view.dots[1]} />
-      <span className="text-[.9rem] opacity-90">{view.text}</span>
+      <span className="text-[.9rem] text-muted-foreground">{view.text}</span>
     </div>
   );
 }

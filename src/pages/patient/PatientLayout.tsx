@@ -4,7 +4,6 @@ import { PatientSwitcher } from "@/components/layout/PatientSwitcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TODAY, capitalize, formatLong } from "@/lib/dates";
 import { initials } from "@/lib/patient";
 import { cn } from "@/lib/utils";
 import { usePatient } from "@/state/app-context";
@@ -36,10 +35,7 @@ export function PatientLayout() {
     <div className="mx-auto mt-3 mb-7.5 flex min-h-[min(840px,calc(100svh-110px))] max-w-120 flex-col overflow-clip rounded-[30px] border bg-background max-sm:m-0 max-sm:min-h-[calc(100svh-64px)] max-sm:rounded-none max-sm:border-0">
       {!focus && (
       <div className="flex items-start justify-between gap-3 px-4.5 pt-4.5 pb-1.5">
-        <div className="grid gap-1">
-          <span className="text-[.9rem] text-muted-foreground">{capitalize(formatLong(TODAY))}</span>
-          <h1>{title}</h1>
-        </div>
+        <h1 className="self-center">{title}</h1>
         <Button asChild variant="ghost" size="icon" className="size-11 flex-none rounded-full p-0">
           {/* On the profile page the same button goes back to the start page. */}
           <Link to={section === "profile" ? "." : "profile"} aria-label={section === "profile" ? "Tillbaka till startsidan" : "Din profil"}>

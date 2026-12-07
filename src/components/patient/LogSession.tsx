@@ -26,7 +26,6 @@ import { cn } from "@/lib/utils";
 import { useApp, useExercises } from "@/state/app-context";
 import type { SessionResult } from "./RunSession";
 
-const FLAGS: Flag[] = ["Gjorde ont", "Kändes fel", "För tungt", "För lätt"];
 const EFFORTS: Effort[] = ["Lätt", "Lagom", "Tungt"];
 
 interface ItemForm {
@@ -86,7 +85,7 @@ export function LogSession({ patient, logId, fromRun, onClose }: Props) {
   const setItem = (id: string, changes: Partial<ItemForm>) => setForm((f) => ({ ...f, items: { ...f.items, [id]: { ...f.items[id], ...changes } } }));
 
   const save = () => {
-    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.flag, comment: x.comment.trim() }]));
+    const items = Object.fromEntries(Object.entries(form.items).map(([id, x]) => [id, { sets: x.sets.filter((v) => v > 0), flag: x.open && (x.flag || x.comment.trim()) ? (x.flag ?? "Flaggad") : null, comment: x.open ? x.comment.trim() : "" }]));
     const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items, pain: form.pain, area: form.area, type: form.type, note: form.note.trim(), effort: form.effort };
     const logs = [...patient.logs.filter((l) => l.id !== log.id), log].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     update((d) => void (d.patients[patient.id].logs = logs));
@@ -301,7 +300,7 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
       </Button>
       {value.open && !editing && filled ? (
         <SavedRow
-          title={value.flag ?? "Kändes konstigt"}
+          title={value.flag && value.flag !== "Flaggad" ? value.flag : "Flaggat"}
           text={value.comment.trim() || undefined}
           icon={<FlagIcon />}
           onEdit={() => setEditing(true)}
@@ -309,17 +308,10 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
         />
       ) : value.open ? (
         <div className="grid gap-2">
-          <span className="text-[.9rem] font-bold" id={`flag-${item.exerciseId}`}>
-            Vad var det som kändes konstigt?
-          </span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby={`flag-${item.exerciseId}`}>
-            {FLAGS.map((f) => (
-              <Chip key={f} selected={value.flag === f} onSelect={() => onChange({ flag: value.flag === f ? null : f })}>
-                {f}
-              </Chip>
-            ))}
-          </div>
-          <Input aria-label="Kort kommentar" placeholder="Kort kommentar (valfritt)" value={value.comment} onChange={(e) => onChange({ comment: e.target.value })} onKeyDown={onEnter(finish)} />
+          <label className="text-[.9rem] font-bold" htmlFor={`flag-${item.exerciseId}`}>
+            Vad kändes konstigt?
+          </label>
+          <Input autoFocus id={`flag-${item.exerciseId}`} placeholder="T.ex. det högg till i knät på sista setet" value={value.comment} onChange={(e) => onChange({ comment: e.target.value })} onKeyDown={onEnter(finish)} />
           <div className="flex flex-wrap gap-2">
             <DoneButton onClick={finish} />
             <Button size="sm" onClick={remove}>
@@ -335,7 +327,7 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
             onChange({ open: true });
             setEditing(true);
           }}>
-          <FlagIcon className="size-4" /> Kändes något konstigt?
+          <FlagIcon className="size-4" /> Flagga att något kändes konstigt
         </Button>
       )}
     </div>

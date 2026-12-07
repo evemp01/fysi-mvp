@@ -64,8 +64,8 @@ export function TodayPage() {
 
       {!lastLog || moreToday ? (
         <>
-          <Button variant="default" size="lg" className="w-full" onClick={() => navigate("session")}>
-            <PlayIcon weight="fill" className="" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
+          <Button variant="default" size="lg" className="min-h-18 w-full text-[1.3rem] shadow-[0_6px_18px_-6px_var(--primary)]" onClick={() => navigate("session")}>
+            <PlayIcon weight="fill" className="size-6" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
           </Button>
           <Button size="xl" className="w-full" onClick={() => navigate("log")}>
             <ClipboardTextIcon className="size-5" /> Redan tränat? Logga passet

@@ -1,6 +1,7 @@
 export type Unit = "rep" | "sek";
 export type Effort = "Lätt" | "Lagom" | "Tungt";
-export type Flag = "Gjorde ont" | "Kändes fel" | "För tungt" | "För lätt";
+/** "Flaggad" is what the patient app sets now (free text only); the others remain in older logs. */
+export type Flag = "Flaggad" | "Gjorde ont" | "Kändes fel" | "För tungt" | "För lätt";
 export type Tone = "brand" | "success" | "warning" | "danger" | "info";
 
 /** Image/video attached to an exercise or a message. Lives in memory only. */
