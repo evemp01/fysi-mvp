@@ -1,4 +1,4 @@
-import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon } from "@phosphor-icons/react";
 import { BackButton } from "@/components/common/BackButton";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -198,8 +198,9 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
                 {index + 1} av {items.length}
               </span>
               <div className="flex items-center gap-1.5">
-                <Button size="sm" onClick={() => goToExercise(index + 1)}>
-                  <SkipForwardIcon className="size-4" /> Hoppa över
+                {/* Plain text in the accent colour: findable, but not as loud as the round buttons. */}
+                <Button variant="ghost" size="sm" className="px-2.5 text-brand hover:text-brand" onClick={() => goToExercise(index + 1)}>
+                  Hoppa över
                 </Button>
                 <CloseButton label="Avsluta passet" onClick={requestClose} />
               </div>

@@ -308,9 +308,8 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
         <StepScreen
           {...common}
           title="Hur ont har du nu efter passet?"
-          description={fromRun ? "Övningarna är redan sparade från passet. 0 = ingen smärta, 10 = värsta tänkbara." : "0 = ingen smärta, 10 = värsta tänkbara."}
+          description={fromRun ? "Valfritt. Övningarna är redan sparade från passet. 0 = ingen smärta, 10 = värsta tänkbara." : "Valfritt. 0 = ingen smärta, 10 = värsta tänkbara."}
           hero={<PainValue value={form.pain} />}
-          onSkip={() => (set({ pain: null, area: [], type: [] }), go("effort"))}
           answersLow
           footer={
             <>
@@ -318,7 +317,6 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
                 variant="default"
                 size="xl"
                 className="w-full"
-                disabled={form.pain == null}
                 onClick={() => {
                   // Pre-fill the body map with what was marked on the exercises.
                   if (form.pain && !form.area.length && !form.type.length) set(exerciseAreas());
@@ -342,7 +340,6 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
         <StepScreen
           {...common}
           title="Var och hur gör det ont?"
-          onSkip={() => (set({ area: [], type: [] }), next())}
           description={exerciseAreas().area.length ? "Det du markerade på övningarna är redan ifyllt." : undefined}
           footer={
             <>
