@@ -1,6 +1,7 @@
-import { CaretRightIcon, ChatCircleIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, ChatCircleIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { ChoiceButton } from "@/components/common/ChoiceButton";
 import { SheetDialog } from "@/components/common/Sheet";
 import { ExerciseThumbnail } from "@/components/exercise/ExerciseThumbnail";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
@@ -24,6 +25,7 @@ export function TodayPage() {
   const { getExercise } = useExercises();
   const navigate = useNavigate();
   const [showExercises, setShowExercises] = useState(false);
+  const [anotherOpen, setAnotherOpen] = useState(false);
   const [instructionsFor, setInstructionsFor] = useState<string | null>(null);
   const askAbout = (name: string) => navigate("chat", { state: { prefill: `Fråga om ${name.toLowerCase()}: ` } });
 
@@ -55,11 +57,12 @@ export function TodayPage() {
 
       {/* The one thing on the page: today's session, with its start button inside (content and action together). */}
       <Card className="grid gap-4 rounded-[22px] p-4.5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="grid gap-0.5">
+        {/* Wraps with large text: the title takes the row and "Visa övningar" moves under it. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <div className="grid min-w-0 flex-[1_1_11rem] gap-0.5">
             <h2 className="text-[1.3rem]">{lastLog && !moreToday ? "Dagens pass är klart" : "Dagens pass"}</h2>
             <span className="text-muted-foreground">
-              {items.length} övningar · ca {sessionMinutes(items, getExercise)} min
+              <span className="whitespace-nowrap">{items.length} övningar</span> · <span className="whitespace-nowrap">ca {sessionMinutes(items, getExercise)} min</span>
             </span>
           </div>
           <Button size="sm" className="flex-none" onClick={() => setShowExercises(true)}>
@@ -72,13 +75,20 @@ export function TodayPage() {
           ))}
         </button>
         {lastLog && (
-          <span className="flex items-center gap-2 text-[.95rem]">
-            <span className="grid size-6 flex-none place-items-center rounded-full bg-success text-white">
-              <CheckIcon className="size-3.5" weight="bold" />
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[.95rem]">
+            <span className="flex min-w-0 flex-[1_1_12rem] items-start gap-2">
+              <span className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-success text-white">
+                <CheckIcon className="size-3.5" weight="bold" />
+              </span>
+              <span>
+                {todaysLogs.length === 1 ? "Du har tränat i dag" : `Du har tränat ${todaysLogs.length} pass i dag`}
+                {lastLog.pain != null && <span className="whitespace-nowrap text-muted-foreground"> · smärta {lastLog.pain}/10</span>}
+              </span>
             </span>
-            {todaysLogs.length === 1 ? "Du har tränat i dag" : `Du har tränat ${todaysLogs.length} pass i dag`}
-            {lastLog.pain != null && <span className="text-muted-foreground">· smärta {lastLog.pain}/10</span>}
-          </span>
+            <Button variant="ghost" size="sm" className="-mr-2 flex-none text-brand hover:text-brand" onClick={() => navigate(`log?id=${lastLog.id}`)}>
+              <PencilSimpleIcon className="size-4" /> Ändra
+            </Button>
+          </div>
         )}
         {patient.booking && (
           <span className="flex items-center gap-2 text-[.95rem] text-muted-foreground">
@@ -99,21 +109,12 @@ export function TodayPage() {
           </Button>
         </div>
       ) : null}
-      {lastLog && (
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button size="sm" onClick={() => navigate(`log?id=${lastLog.id}`)}>
-            <PencilSimpleIcon className="size-4" /> Ändra
+      {lastLog && !moreToday && (
+        <div className="grid gap-2 text-center">
+          <p className="text-muted-foreground">Bra jobbat! Låt kroppen vila till nästa pass.</p>
+          <Button size="lg" className="w-full" onClick={() => setAnotherOpen(true)}>
+            <PlusIcon className="size-5" /> Ett pass till
           </Button>
-          {!moreToday && (
-            <>
-              <Button size="sm" onClick={() => navigate("session")}>
-                <PlayIcon weight="fill" className="size-4" /> Träna igen
-              </Button>
-              <Button size="sm" onClick={() => navigate("log")}>
-                <ClipboardTextIcon className="size-4" /> Logga ett till
-              </Button>
-            </>
-          )}
         </div>
       )}
 
@@ -163,6 +164,13 @@ export function TodayPage() {
             <PlayIcon weight="fill" className="size-5" /> Starta träningspass
           </Button>
         )}
+      </SheetDialog>
+
+      <SheetDialog open={anotherOpen} onClose={() => setAnotherOpen(false)} title="Ett pass till">
+        <div className="grid gap-2.5">
+          <ChoiceButton icon={<PlayIcon weight="fill" className="text-brand" />} title="Träna ett pass" description="Starta passet med övningarna" onClick={() => navigate("session")} />
+          <ChoiceButton icon={<ClipboardTextIcon className="text-brand" />} title="Logga ett pass" description="Som du redan har gjort" onClick={() => navigate("log")} />
+        </div>
       </SheetDialog>
 
       <ExerciseInstructionsDialog patient={patient} exerciseId={instructionsFor} onClose={() => setInstructionsFor(null)} onAsk={askAbout} />
