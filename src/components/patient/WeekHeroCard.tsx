@@ -81,7 +81,9 @@ export function WeekHeroCard({ patient, compact }: { patient: Patient; compact?:
       <div className="grid gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <span>
-            <strong className="text-[1.15rem]">{view.big}</strong> <span className="text-muted-foreground">{view.unit} {view.label.toLowerCase()}</span>
+            <strong className="text-[1.15rem]">{view.big}</strong>{" "}
+            {/* "pass i dag" already says when; the others get "den här veckan". */}
+            <span className="text-muted-foreground">{view.label === "I dag" ? view.unit : `${view.unit} ${view.label.toLowerCase()}`}</span>
           </span>
           <span className="text-[.85rem] font-bold text-brand">
             Vecka {programWeek(patient)} av {patient.weeks}

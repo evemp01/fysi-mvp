@@ -70,8 +70,14 @@ export function TodayPage() {
           </Button>
         </div>
         <button type="button" className="grid grid-cols-3 gap-2 rounded-xl" aria-label="Visa övningarna" onClick={() => setShowExercises(true)}>
-          {exercises.slice(0, 3).map((e) => (
-            <ExerciseThumbnail key={e.id} exercise={e} className="w-full" />
+          {exercises.slice(0, 3).map((e, i) => (
+            <span key={e.id} className="relative">
+              <ExerciseThumbnail exercise={e} className="w-full" />
+              {/* More than three: the last picture says how many more there are. */}
+              {i === 2 && exercises.length > 3 && (
+                <span className="absolute inset-0 grid place-items-center rounded-xl bg-foreground/55 text-[1.3rem] font-extrabold text-background">+{exercises.length - 2}</span>
+              )}
+            </span>
           ))}
         </button>
         {lastLog && (
