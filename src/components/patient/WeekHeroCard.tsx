@@ -21,7 +21,7 @@ const passText = (n: number) => (n === 1 ? "Ett pass" : `${n} pass`);
  * one session per training day ("2 av 3 pass klara"), every day with several sessions
  * ("I dag: 1 av 3"), and some days a week with several sessions ("1 av 3 träningsdagar").
  */
-export function WeekHeroCard({ patient }: { patient: Patient }) {
+export function WeekHeroCard({ patient, compact }: { patient: Patient; compact?: boolean }) {
   const { days, perWeek } = patient.program;
   const perDay = patient.program.perDay || 1;
   const today = logsOn(patient, TODAY_KEY).length;
@@ -60,6 +60,22 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
                   ? `${days - daysDone === 1 ? "En träningsdag" : `${days - daysDone} träningsdagar`} kvar. De dagarna gör du ${perDay} pass, ${spreadText(patient.program)}.`
                   : "Veckans träningsdagar är klara. Snyggt jobbat!") + endText,
           };
+
+  // Start page: one line and the bars under the greeting, not a whole card.
+  if (compact)
+    return (
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <span>
+            <strong className="text-[1.15rem]">{view.big}</strong> <span className="text-muted-foreground">{view.unit} {view.label.toLowerCase()}</span>
+          </span>
+          <span className="text-[.85rem] font-bold text-brand">
+            Vecka {programWeek(patient)} av {patient.weeks}
+          </span>
+        </div>
+        <Segments total={view.dots[0]} done={view.dots[1]} />
+      </div>
+    );
 
   return (
     <div className="grid gap-2.5 rounded-[22px] border bg-card px-4.5 pt-4 pb-4 text-card-foreground">

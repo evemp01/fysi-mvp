@@ -235,3 +235,15 @@ export function journalText(p: Patient, getExercise: (id: string) => Exercise | 
 
 /** VAS colour from green (0) to red (10). */
 export const vasColor = (v: number) => `hsl(${140 - 13.5 * v} 62% ${74 - v * 1.2}%)`
+
+/**
+ * Rough length of a session in minutes, for "ca 15 min": about 4 s per repetition (or the hold time),
+ * 45 s rest between sets and 30 s to get set up per exercise, rounded to 5 minutes (at least 5).
+ */
+export function sessionMinutes(items: ProgramItem[], getExercise: (id: string) => Exercise | undefined) {
+  const sec = items.reduce((sum, it) => {
+    const perSet = getExercise(it.exerciseId)?.unit === 'sek' ? it.reps : it.reps * 4
+    return sum + it.sets * perSet + (it.sets - 1) * 45 + 30
+  }, 0)
+  return Math.max(5, Math.round(sec / 300) * 5)
+}
