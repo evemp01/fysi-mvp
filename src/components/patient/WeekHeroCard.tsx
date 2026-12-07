@@ -1,7 +1,21 @@
+import { CheckIcon } from "@phosphor-icons/react";
 import type { Patient } from "@/data/types";
 import { TODAY_KEY, formatShort } from "@/lib/dates";
 import { logsOn, programEnd, programWeek, sessionsThisWeek, spreadText, trainingDaysThisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
+
+/** Start page: a check per finished session (or day), empty circles for the rest. Small and flat, not numbered, so they don't read as buttons. */
+function Checks({ total, done }: { total: number; done: number }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" aria-hidden="true">
+      {Array.from({ length: Math.max(total, done) }, (_, i) => (
+        <i key={i} className={cn("grid size-7 place-items-center rounded-full border-2 border-border not-italic", i < done && "border-primary bg-primary text-primary-foreground")}>
+          {i < done && <CheckIcon className="size-4" weight="bold" />}
+        </i>
+      ))}
+    </div>
+  );
+}
 
 /** One segment per session (or day). Flat bars, so they don't read as buttons. */
 function Segments({ total, done }: { total: number; done: number }) {
@@ -73,7 +87,7 @@ export function WeekHeroCard({ patient, compact }: { patient: Patient; compact?:
             Vecka {programWeek(patient)} av {patient.weeks}
           </span>
         </div>
-        <Segments total={view.dots[0]} done={view.dots[1]} />
+        <Checks total={view.dots[0]} done={view.dots[1]} />
       </div>
     );
 

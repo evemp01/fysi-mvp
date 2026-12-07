@@ -1,7 +1,6 @@
-import { CaretRightIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, ChatCircleIcon, CheckIcon, ClipboardTextIcon, PencilSimpleIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { SheetDialog } from "@/components/common/Sheet";
 import { ExerciseThumbnail } from "@/components/exercise/ExerciseThumbnail";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
@@ -55,7 +54,7 @@ export function TodayPage() {
       <WeekHeroCard patient={patient} compact />
 
       {/* The one thing on the page: today's session, with its start button inside (content and action together). */}
-      <Card className="gap-3 rounded-[22px] p-4">
+      <Card className="grid gap-4 rounded-[22px] p-4.5">
         <div className="flex items-start justify-between gap-3">
           <div className="grid gap-0.5">
             <h2 className="text-[1.3rem]">{lastLog && !moreToday ? "Dagens pass är klart" : "Dagens pass"}</h2>
@@ -87,40 +86,42 @@ export function TodayPage() {
           </span>
         )}
 
-        {canStart ? (
-          <div className="mt-1 grid gap-1">
-            <Button variant="default" size="lg" className="min-h-17 w-full text-[1.25rem] shadow-[0_6px_18px_-6px_var(--primary)]" onClick={() => navigate("session")}>
-              <PlayIcon weight="fill" className="size-6" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
-            </Button>
-            <Button variant="ghost" size="sm" className="justify-self-center text-brand hover:text-brand" onClick={() => navigate("log")}>
-              Har du redan tränat? Logga passet
-            </Button>
-          </div>
-        ) : null}
-        {lastLog && (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-1.5 [&>button]:px-2 [&>button]:text-[.88rem]">
-            <Button size="sm" onClick={() => navigate(`log?id=${lastLog.id}`)}>
-              <PencilSimpleIcon className="size-4" /> Ändra loggen
-            </Button>
-            {!moreToday && (
-              <>
-                <Button size="sm" onClick={() => navigate("session")}>
-                  <PlayIcon weight="fill" className="size-4" /> Ett pass till
-                </Button>
-                <Button size="sm" onClick={() => navigate("log")}>
-                  <ClipboardTextIcon className="size-4" /> Logga ett till
-                </Button>
-              </>
-            )}
-          </div>
-        )}
       </Card>
+
+      {/* Actions on the page background, right under the card they belong to. */}
+      {canStart ? (
+        <div className="grid gap-2">
+          <Button variant="default" size="lg" className="min-h-17 w-full text-[1.25rem] shadow-[0_6px_18px_-6px_var(--primary)]" onClick={() => navigate("session")}>
+            <PlayIcon weight="fill" className="size-6" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
+          </Button>
+          <Button variant="ghost" size="sm" className="-mb-1 justify-self-center text-brand hover:text-brand" onClick={() => navigate("log")}>
+            Har du redan tränat? Logga passet
+          </Button>
+        </div>
+      ) : null}
+      {lastLog && (
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button size="sm" onClick={() => navigate(`log?id=${lastLog.id}`)}>
+            <PencilSimpleIcon className="size-4" /> Ändra
+          </Button>
+          {!moreToday && (
+            <>
+              <Button size="sm" onClick={() => navigate("session")}>
+                <PlayIcon weight="fill" className="size-4" /> Träna igen
+              </Button>
+              <Button size="sm" onClick={() => navigate("log")}>
+                <ClipboardTextIcon className="size-4" /> Logga ett till
+              </Button>
+            </>
+          )}
+        </div>
+      )}
 
       {latestFromErik && !patient.seenByPatient && (
         <Item asChild variant="outline" className="rounded-2xl border-warning/45 bg-warning-soft [a]:hover:bg-warning-soft">
           <Link to="chat">
-            <ItemMedia>
-              <InitialsAvatar className="size-10">E</InitialsAvatar>
+            <ItemMedia variant="icon" className="size-10 rounded-full bg-warning/25 text-warning-foreground">
+              <ChatCircleIcon weight="fill" className="size-5.5" />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>Nytt från Erik</ItemTitle>
