@@ -123,6 +123,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
         <ExerciseCheck
           key={item.exerciseId}
           exerciseName={exercise.name}
+          exercise={exercise}
           value={checks[item.exerciseId] ?? EMPTY_CHECK}
           painLimit={patient.painLimit}
           onExit={requestClose}

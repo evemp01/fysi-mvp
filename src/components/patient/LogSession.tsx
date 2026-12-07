@@ -7,7 +7,7 @@ import { StepScreen } from "@/components/common/StepScreen";
 import { Stepper } from "@/components/common/Stepper";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
 import { PainPicker } from "@/components/pain/PainPicker";
-import { VasScale } from "@/components/pain/VasScale";
+import { PainValue, VasScale } from "@/components/pain/VasScale";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -137,6 +137,9 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
     window.scrollTo({ top: 0 });
   };
 
+  // The week card on "Hur kändes passet?" counts the session being logged, so the patient sees it add up.
+  const withThisSession = { ...patient, logs: [...patient.logs.filter((l) => l.id !== logId), { ...patient.logs[0], id: "pending", date: form.date, items: {}, pain: form.pain }] };
+
   // Places marked on the exercises, used to pre-fill the body map for the whole session.
   const exerciseAreas = () => {
     const marked = Object.values(form.items).filter((x) => needsAttention(x.check.feel));
@@ -186,6 +189,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
     return (
       <ExerciseCheck
         exerciseName={exercise?.name ?? ""}
+        exercise={exercise}
         value={form.items[checkingId].check}
         painLimit={patient.painLimit}
         onExit={() => setCheckingId(null)}
@@ -200,7 +204,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
   return (
     <>
       {step === "plan" && (
-        <StepScreen {...common} title="Gjorde du passet som planerat?">
+        <StepScreen {...common} title="Gjorde du passet som planerat?" answersLow>
           <DatePicker form={form} set={set} alreadyLogged={alreadyLogged} />
           <div className="grid gap-2.5">
             <ChoiceButton
@@ -251,6 +255,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
           {...common}
           title="Gjorde någon övning ont eller kändes obekvämt?"
           description="Tryck på övningen för att berätta hur den kändes. Annars går du bara vidare."
+          answersLow
           footer={
             <Button variant="default" size="xl" className="w-full" onClick={next}>
               {items.some((it) => needsAttention(form.items[it.exerciseId].check.feel)) ? "Nästa" : "Nej, allt kändes bra"}
@@ -293,7 +298,9 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
         <StepScreen
           {...common}
           title="Hur ont har du nu efter passet?"
-          description="0 = ingen smärta, 10 = värsta tänkbara."
+          description={fromRun ? "Övningarna är redan sparade från passet. 0 = ingen smärta, 10 = värsta tänkbara." : "0 = ingen smärta, 10 = värsta tänkbara."}
+          hero={<PainValue value={form.pain} />}
+          answersLow
           footer={
             <>
               <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), go("effort"))}>
@@ -313,20 +320,12 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
               </Button>
             </>
           }>
-          {fromRun && (
-            <Alert variant="success" className="text-[.9rem]">
-              <CheckIcon />
-              Det du gjorde och hur övningarna kändes är redan sparat från passet.
-            </Alert>
-          )}
           {lastPain != null && form.pain == null && (
             <Button variant="chip" size="chip-sm" className="justify-self-start" onClick={() => set({ pain: lastPain })}>
               Samma som sist: {lastPain}
             </Button>
           )}
-          <div>
-            <VasScale value={form.pain} onChange={(pain) => set(pain ? { pain } : { pain, area: [], type: [] })} />
-          </div>
+          <VasScale value={form.pain} onChange={(pain) => set(pain ? { pain } : { pain, area: [], type: [] })} hideLabel />
           <PainLimitNote pain={form.pain} limit={patient.painLimit} />
         </StepScreen>
       )}
@@ -351,7 +350,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
       )}
 
       {step === "effort" && (
-        <StepScreen {...common} title="Hur kändes passet?">
+        <StepScreen {...common} title="Hur kändes passet?" hero={<WeekHeroCard patient={withThisSession} />} answersLow>
           <div className="grid gap-2.5">
             {EFFORTS.map(({ effort, description, icon: Icon }) => (
               <ChoiceButton

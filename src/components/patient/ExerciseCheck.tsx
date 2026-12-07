@@ -3,13 +3,17 @@ import { useState } from "react";
 import { StepScreen } from "@/components/common/StepScreen";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
 import { PainPicker } from "@/components/pain/PainPicker";
-import { VasScale } from "@/components/pain/VasScale";
+import { PainValue, VasScale } from "@/components/pain/VasScale";
+import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
+import type { Exercise } from "@/data/types";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EMPTY_CHECK, type ExerciseCheckValue } from "@/lib/pain";
 
 interface ExerciseCheckProps {
   exerciseName: string;
+  /** Shown as the picture on the first question. */
+  exercise?: Exercise;
   value: ExerciseCheckValue;
   painLimit: number;
   /** Finished (also right away after "Kändes bra"). */
@@ -26,7 +30,7 @@ const DETAIL: Step[] = ["where", "type", "pain", "comment"];
  * "Kändes obekvämt eller gjorde ont" goes on, one question per screen: where, how, how much, a note to the physio.
  * Every step but the note can be skipped. A pain of 1 or more is saved as "Gjorde ont", otherwise "Kändes obekvämt".
  */
-export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }: ExerciseCheckProps) {
+export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone, onExit }: ExerciseCheckProps) {
   const [step, setStep] = useState<Step>("feel");
   const [draft, setDraft] = useState<ExerciseCheckValue>(value);
   const set = (changes: Partial<ExerciseCheckValue>) => setDraft((d) => ({ ...d, ...changes }));
@@ -54,6 +58,14 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
         key={step}
         {...common}
         title={`Hur kändes ${exerciseName.toLowerCase()}?`}
+        description="Om något kändes fel eller gjorde ont kan du visa var och hur, så ser Erik det."
+        hero={
+          exercise && (
+            <div className="flex size-full max-h-80 min-h-28 flex-col overflow-hidden rounded-[18px]">
+              <ExerciseMedia exercise={exercise} compact fill />
+            </div>
+          )
+        }
         footer={
           <>
             <Button className="min-h-13 w-full" onClick={() => setStep("where")}>
@@ -64,7 +76,6 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
             </Button>
           </>
         }>
-        <p className="text-muted-foreground">Gick det bra trycker du på den gröna knappen. Om något kändes fel eller gjorde ont kan du visa var och hur, så ser Erik det.</p>
       </StepScreen>
     );
 
@@ -84,10 +95,8 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
 
   if (step === "pain")
     return (
-      <StepScreen key={step} {...common} title="Hur ont gjorde det?" description="0 = ingen smärta, 10 = värsta tänkbara." footer={nav({ pain: null })}>
-        <div>
-          <VasScale value={draft.pain} onChange={(pain) => set({ pain })} />
-        </div>
+      <StepScreen key={step} {...common} title="Hur ont gjorde det?" description="0 = ingen smärta, 10 = värsta tänkbara." footer={nav({ pain: null })} hero={<PainValue value={draft.pain} />} answersLow>
+        <VasScale value={draft.pain} onChange={(pain) => set({ pain })} hideLabel />
         <PainLimitNote pain={draft.pain} limit={painLimit} />
       </StepScreen>
     );

@@ -1,6 +1,8 @@
-import { XIcon } from "@phosphor-icons/react";
+import { PencilSimpleLineIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Chip } from "@/components/common/Chip";
 import { PAIN_TYPES, type BodyView } from "@/data/body";
 import { startZoom, type ZoomState } from "@/lib/body";
@@ -18,6 +20,10 @@ interface PainPickerProps {
 }
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+/** "Annat": the patient's own word, saved as "Annat: <ord>" (or just "Annat" before they type), shown as is to the physio. */
+const OTHER = "Annat";
+const isOther = (t: string) => t === OTHER || t.startsWith(`${OTHER}: `);
 
 /** Where it hurts (body map with zoom) and how it feels. */
 export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
@@ -109,8 +115,39 @@ export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
               </Button>
             );
           })}
+          {(() => {
+            const other = type.find(isOther);
+            return (
+              <Button
+                variant="outline"
+                aria-pressed={!!other}
+                onClick={() => onChange({ area, type: other ? type.filter((t) => !isOther(t)) : [...type, OTHER] })}
+                className={cn("flex h-auto min-h-15 flex-col items-center justify-start gap-1 rounded-[14px] px-2 py-2.5 text-center whitespace-normal", other && "border-danger bg-danger-soft hover:bg-danger-soft")}>
+                <PencilSimpleLineIcon className="size-6.5 text-danger" weight="bold" />
+                <span>
+                  <strong>Annat</strong>
+                  <small className="block text-[.8rem] leading-[1.25] font-medium text-muted-foreground">Beskriv med egna ord</small>
+                </span>
+              </Button>
+            );
+          })()}
         </div>
         </div>
+        {type.some(isOther) && (
+          <Field className="mt-3 gap-1.5">
+            <FieldLabel htmlFor="pain-other">Hur känns det, med egna ord?</FieldLabel>
+            <Input
+              id="pain-other"
+              autoFocus
+              placeholder="T.ex. tryckande, som ett blåmärke"
+              value={type.find(isOther)!.slice(OTHER.length + 2)}
+              onChange={(e) => {
+                const word = e.target.value;
+                onChange({ area, type: type.map((t) => (isOther(t) ? (word.trim() ? `${OTHER}: ${word}` : OTHER) : t)) });
+              }}
+            />
+          </Field>
+        )}
       </div>
       )}
     </div>
