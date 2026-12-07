@@ -4,7 +4,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Chip } from "@/components/common/Chip";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
-import { Disclosure } from "@/components/common/Disclosure";
 import { Alert } from "@/components/ui/alert";
 import { Stepper } from "@/components/common/Stepper";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
@@ -162,7 +161,7 @@ export function LogSession({ patient, logId, fromRun, fromRunPain, onClose }: Pr
             <h4>2. Hur ont har du efter passet?</h4>
             <span className="text-[.9rem] text-muted-foreground">Valfritt</span>
           </div>
-          <p className="text-[.9rem] text-muted-foreground">Tryck på en siffra. 0 = ingen smärta, 10 = värsta tänkbara.</p>
+          <p className="text-[.9rem] text-muted-foreground">Tryck på en siffra. 0 = ingen smärta, 10 = värsta tänkbara. Om det gör ont kan du sedan visa var och hur.</p>
           {lastPain != null && form.pain == null && (
             <Button variant="chip" size="chip-sm" className="mt-1.5" onClick={() => set({ pain: lastPain })}>
               Samma som sist: {lastPain}
@@ -176,9 +175,10 @@ export function LogSession({ patient, logId, fromRun, fromRunPain, onClose }: Pr
           )}
           <PainLimitNote pain={form.pain} limit={patient.painLimit} />
           {!!form.pain && (
-            <Disclosure summary="Visa var och hur det gör ont" defaultOpen={form.area.length > 0 || form.type.length > 0}>
+            // Shown right away (not folded): testers could not find the body map behind a "Visa" row.
+            <div className="mt-2 grid gap-2 border-t pt-3">
               <PainPicker area={form.area} type={form.type} onChange={(v) => set(v)} />
-            </Disclosure>
+            </div>
           )}
         </Card>
 
