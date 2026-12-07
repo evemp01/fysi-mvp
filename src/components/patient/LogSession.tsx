@@ -45,6 +45,8 @@ interface Props {
   /** How each exercise felt, answered during the guided session. */
   fromRunChecks?: SessionChecks;
   onClose: () => void;
+  /** After a guided session: "Tillbaka" on the first question goes back into the session. */
+  onBackToSession?: () => void;
 }
 
 function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult, fromRunChecks?: SessionChecks) {
@@ -87,7 +89,7 @@ type Step = "plan" | "sets" | "exercises" | "pain" | "where" | "effort" | "note"
  * (pain now, how it felt, a note); without one the patient first says if it went as planned and which
  * exercises felt uncomfortable or hurt. A "no" skips the follow-up questions. Ends on a done screen.
  */
-export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: Props) {
+export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, onBackToSession }: Props) {
   const { update } = useApp();
   const { getExercise } = useExercises();
   const [initial] = useState(() => initialForm(patient, logId, fromRun, fromRunChecks));
@@ -120,12 +122,16 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
   };
   const next = () => go(steps[at + 1]);
   const requestClose = () => (fromRun || JSON.stringify(form) !== JSON.stringify(initial) ? setConfirmClose(true) : onClose());
-  const back = () => (at > 0 ? go(steps[at - 1]) : requestClose());
-  const common = { step: at + 1, total: steps.length, onBack: back };
+  const back = () => (at > 0 ? go(steps[at - 1]) : onBackToSession ? onBackToSession() : requestClose());
+  const common = { step: at + 1, total: steps.length, onBack: back, onClose: requestClose };
+
+  // After a guided session the sets and answers come from the session as it is now: the patient can go back and change them.
+  const currentItems = (): Record<string, ItemForm> =>
+    fromRun ? Object.fromEntries(items.map((it) => [it.exerciseId, { sets: fromRun[it.exerciseId] ?? [], check: fromRunChecks?.[it.exerciseId] ?? EMPTY_CHECK }])) : form.items;
 
   const save = () => {
     const logItems = Object.fromEntries(
-      Object.entries(form.items).map(([id, x]) => {
+      Object.entries(currentItems()).map(([id, x]) => {
         const c = x.check;
         const attention = needsAttention(c.feel);
         return [id, { sets: x.sets.filter((v) => v > 0), feel: c.feel, flag: flagFor(c.feel), comment: attention ? c.comment : "", pain: attention ? c.pain : null, area: attention ? c.area : [], type: attention ? c.type : [] }];
@@ -143,7 +149,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
 
   // Places marked on the exercises, used to pre-fill the body map for the whole session.
   const exerciseAreas = () => {
-    const marked = Object.values(form.items).filter((x) => needsAttention(x.check.feel));
+    const marked = Object.values(currentItems()).filter((x) => needsAttention(x.check.feel));
     return { area: [...new Set(marked.flatMap((x) => x.check.area))], type: [...new Set(marked.flatMap((x) => x.check.type))] };
   };
 
@@ -196,6 +202,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
         value={form.items[checkingId].check}
         painLimit={patient.painLimit}
         onExit={() => setCheckingId(null)}
+        onClose={requestClose}
         onDone={(check) => {
           setItem(checkingId, { check });
           setCheckingId(null);

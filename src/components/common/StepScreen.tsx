@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { CloseButton } from "./CloseButton";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -15,6 +16,8 @@ interface StepScreenProps {
   onBack: () => void;
   /** Optional step: a small "Hoppa över" up in the corner (not a big button competing with Nästa). */
   onSkip?: () => void;
+  /** The cross top right: leave the whole flow (asks whether to save). "Tillbaka" only goes one step back. */
+  onClose?: () => void;
   children?: ReactNode;
   /** Buttons, kept at the bottom of the screen. */
   footer?: ReactNode;
@@ -25,7 +28,7 @@ interface StepScreenProps {
 }
 
 /** One question per screen (logging, check after an exercise): back, progress, title, content, buttons fixed at the bottom. Needs a flex-column parent that fills the screen. */
-export function StepScreen({ step, total, eyebrow, title, description, onBack, onSkip, children, footer, hero, answersLow }: StepScreenProps) {
+export function StepScreen({ step, total, eyebrow, title, description, onBack, onSkip, onClose, children, footer, hero, answersLow }: StepScreenProps) {
   return (
     // Fills the focus frame: the middle scrolls, the buttons stay in the same place at the bottom.
     <div className="-mb-4.5 flex min-h-0 flex-1 flex-col text-[1.0625rem]">
@@ -40,10 +43,15 @@ export function StepScreen({ step, total, eyebrow, title, description, onBack, o
                 Steg {step} av {total}
               </span>
             )}
-            {onSkip && (
-              <Button size="sm" onClick={onSkip}>
-                <SkipForwardIcon className="size-4" /> Hoppa över
-              </Button>
+            {(onSkip || onClose) && (
+              <div className="flex items-center gap-1.5">
+                {onSkip && (
+                  <Button size="sm" onClick={onSkip}>
+                    <SkipForwardIcon className="size-4" /> Hoppa över
+                  </Button>
+                )}
+                {onClose && <CloseButton onClick={onClose} />}
+              </div>
             )}
           </div>
           {total > 0 && <Progress value={(step / total) * 100} aria-label={`Steg ${step} av ${total}`} className="h-2 bg-muted" />}

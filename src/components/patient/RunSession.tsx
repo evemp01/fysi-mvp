@@ -2,6 +2,7 @@ import { ArrowCounterClockwiseIcon, ArrowLeftIcon, CaretRightIcon, CheckIcon, Mi
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
+import { CloseButton } from "@/components/common/CloseButton";
 import { EndScreen } from "@/components/common/EndScreen";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import { EMPTY_CHECK, type ExerciseCheckValue } from "@/lib/pain";
@@ -107,6 +108,42 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
     askHowItFelt();
   };
 
+  /** Undo the last recorded set of exercise `i` and show it again, with its number ready to change. */
+  const reopenLastSet = (i: number) => {
+    const it = items[i];
+    const prev = done[it.exerciseId] ?? [];
+    const isTimed = getExercise(it.exerciseId)?.unit === "sek";
+    setIndex(i);
+    setChecking(false);
+    setTicking(false);
+    if (prev.length) {
+      setDone((d) => ({ ...d, [it.exerciseId]: prev.slice(0, -1) }));
+      setSet(prev.length);
+      setReps(isTimed ? it.reps : prev[prev.length - 1]);
+    } else {
+      setSet(1);
+      setReps(it.reps);
+    }
+    setSecondsLeft(isTimed ? it.reps : 0);
+  };
+
+  /** "Tillbaka": one step back, keeping everything else. Set 2 → set 1; first set → the previous exercise's question. */
+  const back = () => {
+    if (set > 1) return reopenLastSet(index);
+    if (index === 0) return requestClose();
+    const prevItem = items[index - 1];
+    goToExercise(index - 1);
+    // A skipped exercise has no answers; go straight to it instead of its question.
+    if (done[prevItem.exerciseId]?.length) setChecking(true);
+  };
+
+  /** From the done screen back to the last exercise's question (or the exercise, if it was skipped). */
+  const backFromFinished = () => {
+    const last = items.length - 1;
+    goToExercise(last);
+    if (done[items[last].exerciseId]?.length) setChecking(true);
+  };
+
   const requestClose = () => {
     if (index < items.length && Object.keys(done).length) {
       setTicking(false);
@@ -126,7 +163,8 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
           exercise={exercise}
           value={checks[item.exerciseId] ?? EMPTY_CHECK}
           painLimit={patient.painLimit}
-          onExit={requestClose}
+          onExit={() => reopenLastSet(index)}
+          onClose={requestClose}
           onDone={(v) => {
             setChecks((c) => ({ ...c, [item.exerciseId]: v }));
             setChecking(false);
@@ -135,6 +173,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
         />
       ) : finished || !exercise ? (
         <EndScreen
+          onBack={backFromFinished}
           footer={
             <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, checks)}>
               Fortsätt
@@ -153,15 +192,18 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
         <div className="-mb-4.5 flex min-h-0 flex-1 flex-col text-[1.0625rem]">
           <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-3">
             <div className="flex items-center justify-between gap-2">
-              <Button size="sm" onClick={requestClose}>
-                <ArrowLeftIcon className="size-4" /> Avsluta
+              <Button size="sm" onClick={back}>
+                <ArrowLeftIcon className="size-4" /> Tillbaka
               </Button>
               <span className="text-[.9rem] text-muted-foreground tabular-nums">
-                Övning {index + 1} av {items.length}
+                {index + 1} av {items.length}
               </span>
-              <Button size="sm" onClick={() => goToExercise(index + 1)}>
-                <SkipForwardIcon className="size-4" /> Hoppa över
-              </Button>
+              <div className="flex items-center gap-1.5">
+                <Button size="sm" onClick={() => goToExercise(index + 1)}>
+                  <SkipForwardIcon className="size-4" /> Hoppa över
+                </Button>
+                <CloseButton label="Avsluta passet" onClick={requestClose} />
+              </div>
             </div>
             <div className="flex gap-1" aria-hidden="true">
               {items.map((_, i) => (

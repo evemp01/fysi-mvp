@@ -20,6 +20,8 @@ interface ExerciseCheckProps {
   onDone: (value: ExerciseCheckValue) => void;
   /** "Tillbaka" on the first question. */
   onExit: () => void;
+  /** The cross top right (leave the session or log); left out = no cross. */
+  onClose?: () => void;
 }
 
 type Step = "feel" | "where" | "type" | "pain" | "comment";
@@ -30,7 +32,7 @@ const DETAIL: Step[] = ["where", "type", "pain", "comment"];
  * "Kändes obekvämt eller gjorde ont" goes on, one question per screen: where, how, how much, a note to the physio.
  * Every step but the note can be skipped. A pain of 1 or more is saved as "Gjorde ont", otherwise "Kändes obekvämt".
  */
-export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone, onExit }: ExerciseCheckProps) {
+export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone, onExit, onClose }: ExerciseCheckProps) {
   const [step, setStep] = useState<Step>("feel");
   const [draft, setDraft] = useState<ExerciseCheckValue>(value);
   const set = (changes: Partial<ExerciseCheckValue>) => setDraft((d) => ({ ...d, ...changes }));
@@ -38,7 +40,7 @@ export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone
   const next = () => setStep(DETAIL[at + 1]);
   const back = () => (step === "feel" ? onExit() : setStep(at === 0 ? "feel" : DETAIL[at - 1]));
   const finish = () => onDone({ ...draft, feel: draft.pain ? "Gjorde ont" : "Kändes obekvämt", comment: draft.comment.trim() });
-  const common = { eyebrow: exerciseName, onBack: back, step: at + 1, total: step === "feel" ? 0 : DETAIL.length };
+  const common = { eyebrow: exerciseName, onBack: back, onClose, step: at + 1, total: step === "feel" ? 0 : DETAIL.length };
 
   /** Nästa at the bottom; "Hoppa över" sits small in the header (`onSkip`). */
   const nextButton = (
