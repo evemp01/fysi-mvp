@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Chip } from "@/components/common/Chip";
 import { ChoiceButton } from "@/components/common/ChoiceButton";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { EndScreen } from "@/components/common/EndScreen";
 import { StepScreen } from "@/components/common/StepScreen";
 import { Stepper } from "@/components/common/Stepper";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
@@ -162,7 +163,12 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
 
   if (savedAt)
     return (
-      <div className="grid content-start gap-4 pt-4 text-[1.0625rem]">
+      <EndScreen
+        footer={
+          <Button variant="default" size="xl" className="w-full" onClick={onClose}>
+            Till startsidan
+          </Button>
+        }>
         <div className="grid justify-items-center gap-2 text-center">
           <span className="grid size-19 place-items-center rounded-full bg-success text-white">
             <CheckIcon className="size-10" weight="bold" />
@@ -178,10 +184,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
             <AlertDescription>Du har tränat mer än planerat. Programmet är anpassat för din utveckling, och vilan är en del av det.</AlertDescription>
           </Alert>
         )}
-        <Button variant="default" size="xl" className="w-full" onClick={onClose}>
-          Till startsidan
-        </Button>
-      </div>
+      </EndScreen>
     );
 
   if (checkingId) {
@@ -300,12 +303,10 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
           title="Hur ont har du nu efter passet?"
           description={fromRun ? "Övningarna är redan sparade från passet. 0 = ingen smärta, 10 = värsta tänkbara." : "0 = ingen smärta, 10 = värsta tänkbara."}
           hero={<PainValue value={form.pain} />}
+          onSkip={() => (set({ pain: null, area: [], type: [] }), go("effort"))}
           answersLow
           footer={
             <>
-              <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), go("effort"))}>
-                Hoppa över
-              </Button>
               <Button
                 variant="default"
                 size="xl"
@@ -334,12 +335,10 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
         <StepScreen
           {...common}
           title="Var och hur gör det ont?"
+          onSkip={() => (set({ area: [], type: [] }), next())}
           description={exerciseAreas().area.length ? "Det du markerade på övningarna är redan ifyllt." : undefined}
           footer={
             <>
-              <Button className="w-full" onClick={() => (set({ area: [], type: [] }), next())}>
-                Hoppa över
-              </Button>
               <Button variant="default" size="xl" className="w-full" onClick={next}>
                 Nästa
               </Button>

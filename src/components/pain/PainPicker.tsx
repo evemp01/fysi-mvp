@@ -30,6 +30,51 @@ export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
   const [view, setView] = useState<BodyView>("fram");
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const toggleArea = (name: string) => onChange({ area: toggle(area, name), type });
+  const tapRegion = (name: string, v: BodyView) => {
+    const z = startZoom(name, v);
+    if (z) {
+      setView(v);
+      setZoom(z);
+    } else toggleArea(name);
+  };
+  const chosen = (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[.9rem] text-muted-foreground">Valt:</span>
+          {area.length ? (
+            area.map((a) => (
+              <Button key={a} variant="ghost" size="chip-sm" className="min-h-8.5 rounded-full border-0 bg-danger-soft px-2.5 text-[.82rem] text-[light-dark(#9e3226,#f2a596)] hover:bg-danger-soft/80" aria-label={`Ta bort ${a}`} onClick={() => toggleArea(a)}>
+                {a}
+                <XIcon className="size-3.5" />
+              </Button>
+            ))
+          ) : (
+            <span className="text-[.9rem]">Inget valt än</span>
+          )}
+        </div>
+  );
+
+  // One screen, no scrolling (log steps): front and back next to each other, no explanations.
+  if (part === "area")
+    return (
+      <div className="grid gap-2.5">
+        {zoom ? (
+          <BodyZoom compact zoom={zoom} selected={area} onToggle={toggleArea} onChangeZoom={setZoom} />
+        ) : (
+          <>
+            <p className="text-[.9rem] text-muted-foreground">Tryck på en kroppsdel för att zooma in. H och V är patientens höger och vänster.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["fram", "bak"] as const).map((v) => (
+                <figure key={v} className="grid justify-items-center gap-1">
+                  <figcaption className="text-[.9rem] font-bold">{v === "fram" ? "Framsida" : "Baksida"}</figcaption>
+                  <BodyPicker view={v} selected={area} width={160} onRegion={(name) => tapRegion(name, v)} />
+                </figure>
+              ))}
+            </div>
+          </>
+        )}
+        {chosen}
+      </div>
+    );
 
   return (
     <div className={cn("grid gap-3", !part && "mt-2.5")}>
@@ -75,23 +120,10 @@ export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
         </>
       )}
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[.9rem] text-muted-foreground">Valt:</span>
-        {area.length ? (
-          area.map((a) => (
-            <Button key={a} variant="ghost" size="chip-sm" className="min-h-8.5 rounded-full border-0 bg-danger-soft px-2.5 text-[.82rem] text-[light-dark(#9e3226,#f2a596)] hover:bg-danger-soft/80" aria-label={`Ta bort ${a}`} onClick={() => toggleArea(a)}>
-              {a}
-              <XIcon className="size-3.5" />
-            </Button>
-          ))
-        ) : (
-          <span className="text-[.9rem]">Inget valt än</span>
-        )}
-      </div>
+      {chosen}
       </>
       )}
 
-      {part !== "area" && (
       <div>
         {!part && <h4>Hur känns det?</h4>}
         <p className="text-[.9rem] text-muted-foreground">Välj det eller de som stämmer bäst.</p>
@@ -149,7 +181,6 @@ export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
           </Field>
         )}
       </div>
-      )}
     </div>
   );
 }

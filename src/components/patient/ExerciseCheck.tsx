@@ -40,17 +40,13 @@ export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone
   const finish = () => onDone({ ...draft, feel: draft.pain ? "Gjorde ont" : "Kändes obekvämt", comment: draft.comment.trim() });
   const common = { eyebrow: exerciseName, onBack: back, step: at + 1, total: step === "feel" ? 0 : DETAIL.length };
 
-  /** Hoppa över (above) and Nästa (at the bottom), same place on every step. */
-  const nav = (skip: Partial<ExerciseCheckValue>) => (
-    <>
-      <Button className="w-full" onClick={() => (set(skip), next())}>
-        Hoppa över
-      </Button>
-      <Button variant="default" size="xl" className="w-full" onClick={next}>
-        Nästa
-      </Button>
-    </>
+  /** Nästa at the bottom; "Hoppa över" sits small in the header (`onSkip`). */
+  const nextButton = (
+    <Button variant="default" size="xl" className="w-full" onClick={next}>
+      Nästa
+    </Button>
   );
+  const skip = (clear: Partial<ExerciseCheckValue>) => () => (set(clear), next());
 
   if (step === "feel")
     return (
@@ -81,21 +77,21 @@ export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone
 
   if (step === "where")
     return (
-      <StepScreen key={step} {...common} title="Var kändes det?" footer={nav({ area: [] })}>
+      <StepScreen key={step} {...common} title="Var kändes det?" footer={nextButton} onSkip={skip({ area: [] })}>
         <PainPicker part="area" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
       </StepScreen>
     );
 
   if (step === "type")
     return (
-      <StepScreen key={step} {...common} title="Hur kändes det?" footer={nav({ type: [] })}>
+      <StepScreen key={step} {...common} title="Hur kändes det?" footer={nextButton} onSkip={skip({ type: [] })}>
         <PainPicker part="type" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
       </StepScreen>
     );
 
   if (step === "pain")
     return (
-      <StepScreen key={step} {...common} title="Hur ont gjorde det?" description="0 = ingen smärta, 10 = värsta tänkbara." footer={nav({ pain: null })} hero={<PainValue value={draft.pain} />} answersLow>
+      <StepScreen key={step} {...common} title="Hur ont gjorde det?" description="0 = ingen smärta, 10 = värsta tänkbara." footer={nextButton} onSkip={skip({ pain: null })} hero={<PainValue value={draft.pain} />} answersLow>
         <VasScale value={draft.pain} onChange={(pain) => set({ pain })} hideLabel />
         <PainLimitNote pain={draft.pain} limit={painLimit} />
       </StepScreen>

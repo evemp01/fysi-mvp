@@ -2,7 +2,7 @@ import { ArrowCounterClockwiseIcon, ArrowLeftIcon, CaretRightIcon, CheckIcon, Mi
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
-import { ScreenPage } from "@/components/common/ScreenPage";
+import { EndScreen } from "@/components/common/EndScreen";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import { EMPTY_CHECK, type ExerciseCheckValue } from "@/lib/pain";
 import { Button } from "@/components/ui/button";
@@ -134,18 +134,20 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
           }}
         />
       ) : finished || !exercise ? (
-        <ScreenPage title="Träningspass" onBack={requestClose}>
-          <div className="grid justify-items-center gap-2 py-5 text-center">
+        <EndScreen
+          footer={
+            <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, checks)}>
+              Fortsätt
+            </Button>
+          }>
+          <div className="grid justify-items-center gap-2 text-center">
             <span className="grid size-19 place-items-center rounded-full bg-success text-white">
               <CheckIcon className="size-10" weight="bold" />
             </span>
             <h2>Bra jobbat, {patient.firstName}!</h2>
             <p className="text-muted-foreground">Passet är klart. Nu några snabba frågor, sedan är det skickat till Erik.</p>
           </div>
-          <Button variant="default" size="xl" className="w-full" onClick={() => onLog(done, checks)}>
-            Fortsätt
-          </Button>
-        </ScreenPage>
+        </EndScreen>
       ) : (
         // One screen, no scrolling: the picture shrinks to fit, the set and buttons stay at the bottom.
         <div className="-mb-4.5 flex min-h-0 flex-1 flex-col text-[1.0625rem]">

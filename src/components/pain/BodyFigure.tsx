@@ -15,13 +15,14 @@ interface InteractiveProps {
 export function BodyPicker({ view, selected, onRegion, width = 170 }: InteractiveProps) {
   const fine = selected.map((a) => ZONE_INDEX[a]).filter(Boolean);
   return (
-    <svg viewBox="0 0 160 300" width={width} role="group" aria-label={view === "fram" ? "Kroppen framifrån" : "Kroppen bakifrån"} className="h-auto max-w-full flex-none">
+    <svg viewBox="0 0 160 300" width={width} role="group" aria-label={view === "fram" ? "Kroppen framifrån" : "Kroppen bakifrån"} className="h-auto max-h-[42svh] max-w-full flex-none">
       <BodySilhouette view={view} />
       <SideLabels view={view} />
       {REGIONS[view].map(([name, cx, cy, rx, ry]) => {
         const group = groupOf(name),
           side = sideOf(name);
-        const on = selected.includes(name) || fine.some((z) => z.group === group && (z.side === side || ZOOM_GROUPS[group].mid));
+        // Only light up the region on the side of the body (front/back) where the spot was marked.
+        const on = selected.includes(name) || fine.some((z) => z.group === group && z.view === view && (z.side === side || ZOOM_GROUPS[group].mid));
         return (
           <g
             key={name}
