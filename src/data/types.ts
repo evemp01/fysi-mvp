@@ -1,7 +1,9 @@
 export type Unit = "rep" | "sek";
 export type Effort = "Lätt" | "Lagom" | "Tungt";
-/** "Flaggad" is what the patient app sets now (free text only); the others remain in older logs. */
-export type Flag = "Flaggad" | "Gjorde ont" | "Kändes fel" | "För tungt" | "För lätt";
+/** How an exercise felt, asked right after it (guided session) or in the log. */
+export type Feel = "Kändes bra" | "Kändes obekvämt" | "Gjorde ont";
+/** The physio's flag: set from `Feel` now ("Kändes obekvämt", "Gjorde ont"); the others remain in older logs. */
+export type Flag = "Kändes obekvämt" | "Gjorde ont" | "Flaggad" | "Kändes fel" | "För tungt" | "För lätt";
 export type Tone = "brand" | "success" | "warning" | "danger" | "info";
 
 /** Image/video attached to an exercise or a message. Lives in memory only. */
@@ -75,6 +77,8 @@ export interface ExerciseResult {
   sets: number[];
   flag: Flag | null;
   comment: string;
+  /** How it felt, if the patient answered. */
+  feel?: Feel | null;
   /** Pain during this exercise, 0–10, if the patient gave one. */
   pain?: number | null;
   /** Where and how this exercise hurt (body-map regions, pain types), if the patient showed it. */

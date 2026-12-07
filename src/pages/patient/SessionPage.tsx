@@ -11,7 +11,7 @@ export function SessionPage() {
     <RunSession
       patient={patient}
       onClose={toToday}
-      onLog={(fromRun, fromRunPain) => navigate("../log", { relative: "path", replace: true, state: { fromRun, fromRunPain } })}
+      onLog={(fromRun, fromRunChecks) => navigate("../log", { relative: "path", replace: true, state: { fromRun, fromRunChecks } })}
       onAsk={(name) => navigate("../chat", { relative: "path", replace: true, state: { prefill: `Fråga om ${name.toLowerCase()}: ` } })}
     />
   );
