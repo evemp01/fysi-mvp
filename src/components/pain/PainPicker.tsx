@@ -82,7 +82,9 @@ export function PainPicker({ area, type, onChange }: PainPickerProps) {
       <div>
         <h4>Hur känns det?</h4>
         <p className="text-[.9rem] text-muted-foreground">Välj det eller de som stämmer bäst.</p>
-        <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))] gap-2">
+        {/* Two per row in the phone, three where there is room: less scrolling. */}
+        <div className="@container mt-2">
+        <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
           {PAIN_TYPES.map(({ name, description }) => {
             const on = type.includes(name);
             return (
@@ -91,15 +93,16 @@ export function PainPicker({ area, type, onChange }: PainPickerProps) {
                 variant="outline"
                 aria-pressed={on}
                 onClick={() => onChange({ area, type: toggle(type, name) })}
-                className={cn("grid min-h-15 grid-cols-[auto_minmax(0,1fr)] justify-start gap-2.5 rounded-[14px] px-3 py-2.5 text-left whitespace-normal", on && "border-danger bg-danger-soft hover:bg-danger-soft")}>
-                <PainTypeIcon type={name} size={34} />
+                className={cn("flex h-auto min-h-15 flex-col items-center justify-start gap-1 rounded-[14px] px-2 py-2.5 text-center whitespace-normal", on && "border-danger bg-danger-soft hover:bg-danger-soft")}>
+                <PainTypeIcon type={name} size={30} />
                 <span>
                   <strong>{name}</strong>
-                  <small className="block text-[.85rem] leading-[1.3] font-medium text-muted-foreground">{description}</small>
+                  <small className="block text-[.8rem] leading-[1.25] font-medium text-muted-foreground">{description}</small>
                 </span>
               </Button>
             );
           })}
+        </div>
         </div>
       </div>
     </div>
