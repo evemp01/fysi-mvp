@@ -1,4 +1,5 @@
-import { ArrowLeftIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { SkipForwardIcon } from "@phosphor-icons/react";
+import { BackButton } from "./BackButton";
 import { CloseButton } from "./CloseButton";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -35,9 +36,7 @@ export function StepScreen({ step, total, eyebrow, title, description, onBack, o
       <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
         <div className="grid gap-2.5">
           <div className="flex min-h-10 items-center justify-between gap-3">
-            <Button size="sm" onClick={onBack}>
-              <ArrowLeftIcon className="size-4" /> Tillbaka
-            </Button>
+            <BackButton onClick={onBack} />
             {total > 0 && (
               <span className="text-[.9rem] text-muted-foreground tabular-nums">
                 Steg {step} av {total}

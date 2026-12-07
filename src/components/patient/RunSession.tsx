@@ -1,4 +1,5 @@
-import { ArrowCounterClockwiseIcon, ArrowLeftIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayCircleIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
+import { BackButton } from "@/components/common/BackButton";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
@@ -192,9 +193,7 @@ export function RunSession({ patient, onClose, onLog, onAsk }: Props) {
         <div className="-mb-4.5 flex min-h-0 flex-1 flex-col text-[1.0625rem]">
           <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-3">
             <div className="flex items-center justify-between gap-2">
-              <Button size="sm" onClick={back}>
-                <ArrowLeftIcon className="size-4" /> Tillbaka
-              </Button>
+              <BackButton onClick={back} />
               <span className="text-[.9rem] text-muted-foreground tabular-nums">
                 {index + 1} av {items.length}
               </span>
