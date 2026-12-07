@@ -203,7 +203,8 @@ export function reminderText(p: Patient, r: Reminder = p.reminder) {
     const d = addDays(TODAY, i)
     d.setHours(hh, mm, 0, 0)
     if (!r.days.includes(weekday(d)) || d < now) continue
-    if (r.onlyIfNotTrained && i === 0 && logsOn(p, TODAY_KEY).length) continue
+    // No reminder on a day the patient has already trained.
+    if (i === 0 && logsOn(p, TODAY_KEY).length) continue
     return `Nästa påminnelse ${dayLabel(d)} kl ${r.time}`
   }
   return 'Inga påminnelsedagar valda'

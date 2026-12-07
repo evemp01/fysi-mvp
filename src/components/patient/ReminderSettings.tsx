@@ -23,7 +23,7 @@ export function ReminderSettings({ patient }: { patient: Patient }) {
           <Field orientation="horizontal">
             <FieldContent>
               <FieldLabel htmlFor="reminder-on">Påminn mig om att träna</FieldLabel>
-              <FieldDescription>Du bestämmer själv, och kan stänga av när du vill.</FieldDescription>
+              <FieldDescription>Bara de dagar du inte redan har tränat. Du kan stänga av när du vill.</FieldDescription>
             </FieldContent>
             <Switch id="reminder-on" checked={r.on} onCheckedChange={(on) => set({ on })} />
           </Field>
@@ -35,20 +35,15 @@ export function ReminderSettings({ patient }: { patient: Patient }) {
               </Field>
               <FieldSet>
                 <FieldLegend variant="label">Dagar</FieldLegend>
-                <div className="flex flex-wrap gap-1.5">
+                {/* All seven on one row at normal text size; wraps only with larger text. */}
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(2.6rem,1fr))] gap-1">
                   {DAYS.map((d, i) => (
-                    <Chip key={d} size="sm" className="min-w-13" selected={r.days.includes(i)} onSelect={() => toggleDay(i)}>
+                    <Chip key={d} size="sm" className="w-full min-w-0 px-0" selected={r.days.includes(i)} onSelect={() => toggleDay(i)}>
                       {d}
                     </Chip>
                   ))}
                 </div>
               </FieldSet>
-              <Field orientation="horizontal">
-                <Switch id="reminder-only" size="sm" checked={r.onlyIfNotTrained} onCheckedChange={(v) => set({ onlyIfNotTrained: v })} />
-                <FieldLabel htmlFor="reminder-only" className="font-medium">
-                  Påminn bara om jag inte redan har tränat den dagen
-                </FieldLabel>
-              </Field>
             </>
           )}
         </FieldGroup>

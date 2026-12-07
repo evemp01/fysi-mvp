@@ -114,7 +114,6 @@ export interface Reminder {
   on: boolean;
   time: string;
   days: number[];
-  onlyIfNotTrained: boolean;
 }
 
 export interface Patient {

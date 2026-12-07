@@ -20,7 +20,7 @@ export function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "fir
     booking: null,
     physioNotes: [],
     patientNotes: {},
-    reminder: { on: true, time: "18:00", days: [0, 1, 2, 3, 4, 5, 6], onlyIfNotTrained: true },
+    reminder: { on: true, time: "18:00", days: [0, 1, 2, 3, 4, 5, 6] },
     ...p,
   };
 }
