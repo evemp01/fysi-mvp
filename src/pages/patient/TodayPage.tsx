@@ -1,18 +1,17 @@
-import { BellIcon, CaretRightIcon, CheckIcon, ClipboardTextIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, CheckIcon, ClipboardTextIcon, PhoneIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { ExerciseInstructionsDialog } from "@/components/patient/ExerciseInstructionsDialog";
 import { ExerciseRow } from "@/components/patient/ExerciseRow";
 import { LogSessionDialog } from "@/components/patient/LogSessionDialog";
-import { RemindersDialog } from "@/components/patient/RemindersDialog";
 import { RunSessionDialog, type SessionResult } from "@/components/patient/RunSessionDialog";
 import { WeekHeroCard } from "@/components/patient/WeekHeroCard";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { TODAY_KEY } from "@/lib/dates";
-import { logsOn, reminderText, severalPerDay, shareDone } from "@/lib/stats";
+import { logsOn, severalPerDay, shareDone } from "@/lib/stats";
 import { usePatient, useExercises } from "@/state/app-context";
 
 type LogDialog = { logId?: string; fromRun?: SessionResult };
@@ -24,7 +23,6 @@ export function TodayPage() {
   const [instructionsFor, setInstructionsFor] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [log, setLog] = useState<LogDialog | null>(null);
-  const [remindersOpen, setRemindersOpen] = useState(false);
   const askAbout = (name: string) => navigate("chat", { state: { prefill: `Fråga om ${name.toLowerCase()}: ` } });
 
   if (!patient.program.items.length)
@@ -75,8 +73,8 @@ export function TodayPage() {
           <Button variant="default" size="lg" className="w-full" onClick={() => setRunning(true)}>
             <PlayIcon weight="fill" className="" /> {moreToday && lastLog ? `Starta pass ${todaysLogs.length + 1} av ${perDay}` : "Starta träningspass"}
           </Button>
-          <Button variant="link" size="inline" className="-mt-2 justify-self-center" onClick={() => setLog({})}>
-            Har du redan tränat? Logga passet
+          <Button size="xl" className="w-full" onClick={() => setLog({})}>
+            <ClipboardTextIcon className="size-5" /> Redan tränat? Logga passet
           </Button>
         </>
       ) : (
@@ -84,23 +82,12 @@ export function TodayPage() {
           <Button size="sm" onClick={() => setRunning(true)}>
             <PlayIcon weight="fill" className="size-4" /> Träna ett pass till
           </Button>
-          <Button variant="link" size="inline-sm" onClick={() => setLog({})}>
-            Logga ett pass till
+          <Button size="sm" onClick={() => setLog({})}>
+            <ClipboardTextIcon className="size-4" /> Logga ett pass till
           </Button>
         </div>
       )}
 
-      <Item asChild size="sm" className="min-h-10 px-1 py-0.5 hover:bg-transparent">
-        <button type="button" onClick={() => setRemindersOpen(true)}>
-          <ItemMedia variant="icon" className="size-auto text-muted-foreground">
-            <BellIcon className="size-4.5" />
-          </ItemMedia>
-          <ItemContent>
-            <ItemDescription>{reminderText(patient)}</ItemDescription>
-          </ItemContent>
-          <ItemActions className="font-bold text-brand underline">Ändra</ItemActions>
-        </button>
-      </Item>
 
       {latestFromErik && !patient.seenByPatient && (
         <Item asChild variant="outline" className="rounded-2xl border-warning/45 bg-warning-soft [a]:hover:bg-warning-soft">
@@ -163,7 +150,6 @@ export function TodayPage() {
         />
       )}
       {log && <LogSessionDialog patient={patient} logId={log.logId} fromRun={log.fromRun} onClose={() => setLog(null)} />}
-      <RemindersDialog patient={patient} open={remindersOpen} onClose={() => setRemindersOpen(false)} />
     </>
   );
 }

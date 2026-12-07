@@ -28,7 +28,7 @@ export function BodyZoom({ zoom, selected, onToggle, onChangeZoom }: BodyZoomPro
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variant="link" size="inline" className="pl-0" onClick={() => onChangeZoom(null)}>
+        <Button size="sm" onClick={() => onChangeZoom(null)}>
           <ArrowLeftIcon className="size-4.5" /> Hela kroppen
         </Button>
         {group.fram && group.bak && (

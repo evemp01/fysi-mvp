@@ -1,4 +1,4 @@
-import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -51,8 +51,8 @@ export function PatientNotes({ patient, exerciseId }: { patient: Patient; exerci
                   <ItemDescription>{formatShort(new Date(n.time))}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="link" size="inline-sm" onClick={() => remove(i)} aria-label="Ta bort anteckningen">
-                    Ta bort
+                  <Button size="sm" onClick={() => remove(i)} aria-label="Ta bort anteckningen">
+                    <TrashIcon className="size-4" /> Ta bort
                   </Button>
                 </ItemActions>
               </Item>

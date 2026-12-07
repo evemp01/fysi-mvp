@@ -58,16 +58,18 @@ interface SettingsDialogProps {
   onOpenChange: (open: boolean) => void;
   /** What the preview shows. Defaults to a sample of the physio view. */
   preview?: ReactNode;
+  /** Extra sections shown first, e.g. the patient's reminders. */
+  extra?: ReactNode;
 }
 
 /** Text size and theme. Changes show in a preview first and only apply on "Spara". */
-export function SettingsDialog({ open, onOpenChange, preview }: SettingsDialogProps) {
+export function SettingsDialog({ open, onOpenChange, preview, extra }: SettingsDialogProps) {
   const [saving, setSaving] = useState(false);
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
       <DialogContent showCloseButton={!saving} className="max-h-[92svh] overflow-y-auto sm:max-w-xl">
         {/* Content unmounts when the dialog closes, so the drafts start from the saved values on every open. */}
-        <SettingsForm saving={saving} setSaving={setSaving} preview={preview} onDone={() => onOpenChange(false)} />
+        <SettingsForm saving={saving} setSaving={setSaving} preview={preview} extra={extra} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -77,10 +79,11 @@ interface SettingsFormProps {
   saving: boolean;
   setSaving: (saving: boolean) => void;
   preview?: ReactNode;
+  extra?: ReactNode;
   onDone: () => void;
 }
 
-function SettingsForm({ saving, setSaving, preview = <PhysioPreview />, onDone }: SettingsFormProps) {
+function SettingsForm({ saving, setSaving, preview = <PhysioPreview />, extra, onDone }: SettingsFormProps) {
   const { textSize, setTextSize } = useApp();
   const { theme = "system", systemTheme, setTheme } = useTheme();
   const [size, setSize] = useState(textSize);
@@ -108,6 +111,8 @@ function SettingsForm({ saving, setSaving, preview = <PhysioPreview />, onDone }
         <DialogTitle>Inställningar</DialogTitle>
         <DialogDescription>Anpassa appen så att den känns rätt för dig.</DialogDescription>
       </DialogHeader>
+
+      {extra}
 
       <FieldSet disabled={saving}>
         <FieldLegend>Tema</FieldLegend>

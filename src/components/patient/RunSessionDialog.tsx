@@ -1,4 +1,4 @@
-import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretRightIcon, CheckIcon, InfoIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, SkipForwardIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { NumberInput } from "@/components/common/NumberInput";
@@ -134,21 +134,20 @@ export function RunSessionDialog({ patient, onClose, onLog, onAsk }: Props) {
                 <span className="text-[.9rem] text-muted-foreground">
                   Övning {index + 1} av {items.length}
                 </span>
-                <Button variant="link" size="inline-sm" onClick={() => goToExercise(index + 1)}>
-                  Hoppa över övningen
+                <Button size="sm" onClick={() => goToExercise(index + 1)}>
+                  <SkipForwardIcon className="size-4" /> Hoppa över
                 </Button>
               </div>
               <ExerciseMedia exercise={exercise} item={item} compact />
               <div className="flex items-center justify-between gap-3">
                 <h2>{exercise.name}</h2>
                 <Button
-                  variant="link"
-                  size="inline-sm"
+                  size="sm"
                   onClick={() => {
                     setTicking(false);
                     setShowInstructions(true);
                   }}>
-                  Hur gör jag?
+                  <InfoIcon className="size-4" /> Hur gör jag?
                 </Button>
               </div>
 

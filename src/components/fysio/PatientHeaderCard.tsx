@@ -37,7 +37,7 @@ export function PatientHeaderCard({ patient }: { patient: Patient }) {
           ) : (
             <span className="text-muted-foreground">Inget återbesök bokat</span>
           )}
-          <Button variant="link" size="inline-sm" className="min-h-9" onClick={() => setVisitOpen(true)}>
+          <Button size="sm" onClick={() => setVisitOpen(true)}>
             {patient.nextVisit ? (
               <>
                 <PencilSimpleIcon className="size-3.5" /> Ändra

@@ -47,7 +47,7 @@ export function ChatPage() {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Erik Lund</ItemTitle>
-          <ItemDescription>Din fysioterapeut · svarar vanligtvis inom 2 arbetsdagar</ItemDescription>
+          <ItemDescription>Svarar vanligtvis inom 2 arbetsdagar</ItemDescription>
         </ItemContent>
       </Item>
 
@@ -62,7 +62,6 @@ export function ChatPage() {
       <MessageThread
         messages={patient.messages}
         me="patient"
-        otherName="Erik, fysioterapeut"
         footer={
           waitingMessage(patient) && (
             <Marker className="justify-end">

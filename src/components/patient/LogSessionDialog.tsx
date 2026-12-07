@@ -1,4 +1,4 @@
-import { CheckIcon, InfoIcon, PencilSimpleIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CheckIcon, InfoIcon, PencilSimpleIcon, PlusIcon, TrashIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Chip } from "@/components/common/Chip";
@@ -162,8 +162,8 @@ export function LogSessionDialog({ patient, logId, fromRun, onClose }: Props) {
           )}
           <VasScale value={form.pain} onChange={(pain) => set(pain ? { pain } : { pain, area: [], type: [] })} />
           {form.pain != null && (
-            <Button variant="link" size="inline-sm" className="pl-0" onClick={() => set({ pain: null, area: [], type: [] })}>
-              Rensa
+            <Button size="sm" className="justify-self-start" onClick={() => set({ pain: null, area: [], type: [] })}>
+              <ArrowCounterClockwiseIcon className="size-4" /> Rensa
             </Button>
           )}
           <PainLimitNote pain={form.pain} limit={patient.painLimit} />
@@ -188,8 +188,8 @@ export function LogSessionDialog({ patient, logId, fromRun, onClose }: Props) {
           ) : (
             <>
               <p className="text-[.9rem] text-muted-foreground">Bara om något var annorlunda än vanligt. Allt annat syns redan för Erik.</p>
-              <Button variant="link" size="inline" className="pl-0" onClick={() => set({ noteOpen: true })}>
-                <PlusIcon className="size-4.5" />
+              <Button size="sm" onClick={() => set({ noteOpen: true })}>
+                <PlusIcon className="size-4" />
                 Skriv en kommentar
               </Button>
             </>
@@ -259,7 +259,7 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
           Hoppade över
         </Badge>
       )}
-      <Button variant="link" size="inline-sm" className="justify-self-start pl-0" onClick={() => onChange({ sets: [...value.sets, value.sets.at(-1) ?? item.reps] })}>
+      <Button size="sm" className="justify-self-start" onClick={() => onChange({ sets: [...value.sets, value.sets.at(-1) ?? item.reps] })}>
         <PlusIcon className="size-4" />
         Lägg till set
       </Button>
@@ -276,13 +276,13 @@ function LogExercise({ item, exercise, value, note, onChange }: LogExerciseProps
             ))}
           </div>
           <Input aria-label="Kort kommentar" placeholder="Kort kommentar (valfritt)" value={value.comment} onChange={(e) => onChange({ comment: e.target.value })} />
-          <Button variant="link" size="inline-sm" className="justify-self-start pl-0" onClick={() => onChange({ open: false, flag: null, comment: "" })}>
-            Ta bort
+          <Button size="sm" className="justify-self-start" onClick={() => onChange({ open: false, flag: null, comment: "" })}>
+            <TrashIcon className="size-4" /> Ta bort
           </Button>
         </div>
       ) : (
-        <Button variant="link" size="inline-sm" className="justify-self-start pl-0" onClick={() => onChange({ open: true })}>
-          Kändes något konstigt?
+        <Button size="sm" className="justify-self-start" onClick={() => onChange({ open: true })}>
+          <WarningCircleIcon className="size-4" /> Kändes något konstigt?
         </Button>
       )}
     </div>

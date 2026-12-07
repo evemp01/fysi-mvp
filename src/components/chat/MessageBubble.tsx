@@ -4,12 +4,12 @@ import { Message, MessageContent, MessageFooter, MessageHeader } from "@/compone
 import type { Message as ChatMessage } from "@/data/types";
 import { formatTime } from "@/lib/dates";
 
-export function MessageBubble({ message, senderName, mine }: { message: ChatMessage; senderName: string; mine: boolean }) {
+export function MessageBubble({ message, senderName, mine }: { message: ChatMessage; senderName?: string; mine: boolean }) {
   const align = mine ? "end" : "start";
   return (
     <Message align={align}>
       <MessageContent className="gap-1">
-        {!mine && <MessageHeader>{senderName}</MessageHeader>}
+        {!mine && senderName && <MessageHeader>{senderName}</MessageHeader>}
         <Bubble variant={mine ? "hero" : "card"} align={align}>
           <BubbleContent>
             {message.text}

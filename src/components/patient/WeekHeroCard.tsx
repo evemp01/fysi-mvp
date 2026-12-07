@@ -1,17 +1,14 @@
-import { CheckIcon } from "@phosphor-icons/react";
-import { Progress } from "@/components/ui/progress";
 import type { Patient } from "@/data/types";
 import { TODAY_KEY, formatShort } from "@/lib/dates";
 import { logsOn, programEnd, programWeek, sessionsThisWeek, spreadText, trainingDaysThisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
-function Dots({ total, done }: { total: number; done: number }) {
+/** One segment per session (or day). Flat bars, so they don't read as buttons. */
+function Segments({ total, done }: { total: number; done: number }) {
   return (
-    <div className="flex flex-wrap gap-2" aria-hidden="true">
+    <div className="flex gap-1.5" aria-hidden="true">
       {Array.from({ length: Math.max(total, done) }, (_, i) => (
-        <i key={i} className={cn("grid size-8.5 place-items-center rounded-full border-2 border-white/45 text-[.85rem] font-extrabold not-italic", i < done && "border-white bg-white text-hero")}>
-          {i < done ? <CheckIcon className="size-4.5" weight="bold" /> : i + 1}
-        </i>
+        <i key={i} className={cn("h-2.5 flex-1 rounded-full bg-white/20", i < done && "bg-warning")} />
       ))}
     </div>
   );
@@ -40,16 +37,14 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
           label: "Den här veckan",
           big: `${done} av ${perWeek}`,
           unit: "pass klara",
-          value: done / perWeek,
           dots: [perWeek, done],
-          text: (perWeek - done > 0 ? `${passText(perWeek - done)} kvar. Välj själv vilka dagar men kom ihåg att låta kroppen återhämta sig.` : "Veckans mål är nått. Snyggt jobbat!") + endText,
+          text: (perWeek - done > 0 ? `${passText(perWeek - done)} kvar. Vila gärna en dag mellan passen.` : "Veckans mål är nått. Snyggt jobbat!") + endText,
         }
       : days >= 7
         ? {
             label: "I dag",
             big: `${today} av ${perDay}`,
             unit: "pass i dag",
-            value: today / perDay,
             dots: [perDay, today],
             text: `${todayText} Den här veckan: ${done} av ${perWeek}.`,
           }
@@ -57,7 +52,6 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
             label: "Den här veckan",
             big: `${daysDone} av ${days}`,
             unit: "träningsdagar",
-            value: daysDone / days,
             dots: [days, daysDone],
             text:
               (today > 0
@@ -68,7 +62,7 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
           };
 
   return (
-    <div className="grid gap-2.5 rounded-[22px] bg-hero px-4.5 pt-4.5 pb-4 text-white">
+    <div className="grid gap-2.5 rounded-[22px] bg-hero px-4.5 pt-4 pb-4 text-white">
       <div className="flex items-center justify-between gap-3">
         <span className="opacity-85">{view.label}</span>
         <span className="rounded-full bg-warning px-2.5 py-0.75 text-[.82rem] font-extrabold whitespace-nowrap text-[#2a1a00]">
@@ -76,10 +70,9 @@ export function WeekHeroCard({ patient }: { patient: Patient }) {
         </span>
       </div>
       <div>
-        <span className="text-[2.4rem] leading-none font-extrabold tracking-[-0.03em]">{view.big}</span> <span className="opacity-85">{view.unit}</span>
+        <span className="text-[2.2rem] leading-none font-extrabold tracking-[-0.03em]">{view.big}</span> <span className="opacity-85">{view.unit}</span>
       </div>
-      <Progress value={Math.min(100, view.value * 100)} className="h-2 bg-white/20" indicatorClassName="bg-warning" />
-      <Dots total={view.dots[0]} done={view.dots[1]} />
+      <Segments total={view.dots[0]} done={view.dots[1]} />
       <span className="text-[.9rem] opacity-90">{view.text}</span>
     </div>
   );

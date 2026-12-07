@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Stepper } from "@/components/common/Stepper";
 import { ExerciseThumbnail } from "@/components/exercise/ExerciseThumbnail";
@@ -86,8 +86,8 @@ export function ProgramItemEditor({ item, exercise, patientName, isNew, getExerc
                 <CheckIcon className="size-4" weight="bold" /> Klar
               </Button>
               {customised && (
-                <Button variant="link" size="inline-sm" onClick={() => onChange({ steps: undefined, tip: undefined })}>
-                  Återställ bibliotekets text
+                <Button size="sm" onClick={() => onChange({ steps: undefined, tip: undefined })}>
+                  <ArrowCounterClockwiseIcon className="size-4" /> Återställ bibliotekets text
                 </Button>
               )}
             </div>
@@ -152,7 +152,7 @@ export function ProgramItemEditor({ item, exercise, patientName, isNew, getExerc
         </Button>
         <Button onClick={onCancel}>Avbryt</Button>
         {!isNew && (
-          <Button variant="link" size="inline-sm" className="text-danger" onClick={onRemove}>
+          <Button size="sm" className="text-danger" onClick={onRemove}>
             <TrashIcon className="size-4" /> Ta bort ur programmet
           </Button>
         )}

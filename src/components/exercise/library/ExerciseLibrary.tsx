@@ -89,13 +89,12 @@ export function ExerciseLibrary(props: Props) {
           {result?.corrections.length ? ` · Visar träffar för ”${result.corrections.join("”, ”")}”` : ""}
           {result?.partial && " · Ingen övning matchade alla ord, här är de närmaste"}{" "}
           <Button
-            variant="link"
-            size="inline-sm"
+            size="sm"
             onClick={() => {
               setQuery("");
               setFilters(EMPTY_FILTERS);
             }}>
-            Rensa
+            <XIcon className="size-4" /> Rensa
           </Button>
         </Info>
         {props.mode === "program" && result && result.templates.length > 0 && (
