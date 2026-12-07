@@ -296,6 +296,9 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
           description="0 = ingen smärta, 10 = värsta tänkbara."
           footer={
             <>
+              <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), go("effort"))}>
+                Hoppa över
+              </Button>
               <Button
                 variant="default"
                 size="xl"
@@ -307,9 +310,6 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
                   next();
                 }}>
                 Nästa
-              </Button>
-              <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), go("effort"))}>
-                Hoppa över
               </Button>
             </>
           }>
@@ -338,11 +338,11 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose }: 
           description={exerciseAreas().area.length ? "Det du markerade på övningarna är redan ifyllt." : undefined}
           footer={
             <>
-              <Button variant="default" size="xl" className="w-full" onClick={next}>
-                Nästa
-              </Button>
               <Button className="w-full" onClick={() => (set({ area: [], type: [] }), next())}>
                 Hoppa över
+              </Button>
+              <Button variant="default" size="xl" className="w-full" onClick={next}>
+                Nästa
               </Button>
             </>
           }>

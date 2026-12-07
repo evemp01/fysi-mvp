@@ -35,7 +35,12 @@ export function PatientLayout() {
     <div className="mx-auto flex max-w-120 items-center justify-end px-3 pt-3 sm:px-0">
       <PatientSwitcher patientId={patient.id} />
     </div>
-    <div className="mx-auto mt-3 mb-7.5 flex min-h-[min(840px,calc(100svh-110px))] max-w-120 flex-col overflow-clip rounded-[30px] border bg-background max-sm:m-0 max-sm:min-h-[calc(100svh-64px)] max-sm:rounded-none max-sm:border-0">
+    {/* Focus pages (session, log) get a fixed-height frame and scroll inside it, so step buttons stay put at the bottom. */}
+    <div
+      className={cn(
+        "mx-auto mt-3 mb-7.5 flex max-w-120 flex-col overflow-clip rounded-[30px] border bg-background max-sm:m-0 max-sm:rounded-none max-sm:border-0",
+        focus ? "h-[min(840px,calc(100svh-110px))] max-sm:h-[calc(100svh-64px)]" : "min-h-[min(840px,calc(100svh-110px))] max-sm:min-h-[calc(100svh-64px)]",
+      )}>
       {!focus && (
       <div className="flex items-start justify-between gap-3 px-4.5 pt-4.5 pb-1.5">
         <h1 className="self-center">{title}</h1>
@@ -50,7 +55,8 @@ export function PatientLayout() {
       </div>
       )}
 
-      <div className={cn("grid flex-1 content-start gap-3.5 px-4 pb-4.5", focus ? "pt-4.5" : "pt-3")}>
+      {/* Focus pages fill the frame (flex column) so step screens can keep their buttons at the bottom. */}
+      <div className={cn("flex-1 gap-3.5 px-4 pb-4.5", focus ? "flex min-h-0 flex-col overflow-y-auto pt-4.5" : "grid content-start pt-3")}>
         <Outlet context={{ dock } satisfies PatientOutletContext} />
       </div>
 

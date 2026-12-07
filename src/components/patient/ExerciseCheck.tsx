@@ -40,7 +40,7 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
 
   if (step === "feel")
     return (
-      <StepScreen {...common} title={`Hur kändes ${exerciseName.toLowerCase()}?`}>
+      <StepScreen key={step} {...common} title={`Hur kändes ${exerciseName.toLowerCase()}?`}>
         <div className="grid gap-2.5">
           {FEELS.map(({ feel, description, icon: Icon, className }) => (
             <ChoiceButton
@@ -68,11 +68,11 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
         description="0 = ingen smärta, 10 = värsta tänkbara."
         footer={
           <>
-            <Button variant="default" size="xl" className="w-full" disabled={draft.pain == null} onClick={next}>
-              Nästa
-            </Button>
             <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), setStep("comment"))}>
               Hoppa över
+            </Button>
+            <Button variant="default" size="xl" className="w-full" disabled={draft.pain == null} onClick={next}>
+              Nästa
             </Button>
           </>
         }>
@@ -90,11 +90,11 @@ export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }
         title="Var och hur gjorde det ont?"
         footer={
           <>
-            <Button variant="default" size="xl" className="w-full" onClick={next}>
-              Nästa
-            </Button>
             <Button className="w-full" onClick={() => (set({ area: [], type: [] }), setStep("comment"))}>
               Hoppa över
+            </Button>
+            <Button variant="default" size="xl" className="w-full" onClick={next}>
+              Nästa
             </Button>
           </>
         }>
