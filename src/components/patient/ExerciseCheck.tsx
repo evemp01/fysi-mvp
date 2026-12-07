@@ -1,12 +1,12 @@
+import { SmileyIcon, SmileySadIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { ChoiceButton } from "@/components/common/ChoiceButton";
 import { StepScreen } from "@/components/common/StepScreen";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
 import { PainPicker } from "@/components/pain/PainPicker";
 import { VasScale } from "@/components/pain/VasScale";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { EMPTY_CHECK, FEELS, type ExerciseCheckValue } from "@/lib/pain";
+import { EMPTY_CHECK, type ExerciseCheckValue } from "@/lib/pain";
 
 interface ExerciseCheckProps {
   exerciseName: string;
@@ -18,97 +18,88 @@ interface ExerciseCheckProps {
   onExit: () => void;
 }
 
-type Step = "feel" | "pain" | "where" | "comment";
-const DETAIL: Step[] = ["pain", "where", "comment"];
+type Step = "feel" | "where" | "type" | "pain" | "comment";
+const DETAIL: Step[] = ["where", "type", "pain", "comment"];
 
 /**
- * How did the exercise feel? One question per screen. "Kändes bra" is one tap; "Kändes obekvämt" or
- * "Gjorde ont" goes on to how much, where and how, and a note to the physio – each skippable.
+ * How did the exercise feel? "Kändes bra" is the default (green, at the bottom, one tap).
+ * "Kändes obekvämt eller gjorde ont" goes on, one question per screen: where, how, how much, a note to the physio.
+ * Every step but the note can be skipped. A pain of 1 or more is saved as "Gjorde ont", otherwise "Kändes obekvämt".
  */
 export function ExerciseCheck({ exerciseName, value, painLimit, onDone, onExit }: ExerciseCheckProps) {
   const [step, setStep] = useState<Step>("feel");
   const [draft, setDraft] = useState<ExerciseCheckValue>(value);
   const set = (changes: Partial<ExerciseCheckValue>) => setDraft((d) => ({ ...d, ...changes }));
-  const detailIndex = DETAIL.indexOf(step);
-  const next = () => (step === "pain" && !draft.pain ? setStep("comment") : setStep(DETAIL[detailIndex + 1]));
-  const back = () => {
-    if (step === "feel") return onExit();
-    if (step === "comment" && !draft.pain) return setStep("pain");
-    setStep(detailIndex === 0 ? "feel" : DETAIL[detailIndex - 1]);
-  };
-  const common = { eyebrow: exerciseName, onBack: back, step: detailIndex + 1, total: step === "feel" ? 0 : DETAIL.length };
+  const at = DETAIL.indexOf(step);
+  const next = () => setStep(DETAIL[at + 1]);
+  const back = () => (step === "feel" ? onExit() : setStep(at === 0 ? "feel" : DETAIL[at - 1]));
+  const finish = () => onDone({ ...draft, feel: draft.pain ? "Gjorde ont" : "Kändes obekvämt", comment: draft.comment.trim() });
+  const common = { eyebrow: exerciseName, onBack: back, step: at + 1, total: step === "feel" ? 0 : DETAIL.length };
+
+  /** Hoppa över (above) and Nästa (at the bottom), same place on every step. */
+  const nav = (skip: Partial<ExerciseCheckValue>) => (
+    <>
+      <Button className="w-full" onClick={() => (set(skip), next())}>
+        Hoppa över
+      </Button>
+      <Button variant="default" size="xl" className="w-full" onClick={next}>
+        Nästa
+      </Button>
+    </>
+  );
 
   if (step === "feel")
     return (
-      <StepScreen key={step} {...common} title={`Hur kändes ${exerciseName.toLowerCase()}?`}>
-        <div className="grid gap-2.5">
-          {FEELS.map(({ feel, description, icon: Icon, className }) => (
-            <ChoiceButton
-              key={feel}
-              icon={<Icon weight="duotone" className={className} />}
-              title={feel}
-              description={description}
-              selected={draft.feel === feel}
-              onClick={() => {
-                if (feel === "Kändes bra") return onDone({ ...EMPTY_CHECK, feel });
-                set({ feel });
-                setStep("pain");
-              }}
-            />
-          ))}
-        </div>
-      </StepScreen>
-    );
-
-  if (step === "pain")
-    return (
       <StepScreen
+        key={step}
         {...common}
-        title="Hur ont gjorde det?"
-        description="0 = ingen smärta, 10 = värsta tänkbara."
+        title={`Hur kändes ${exerciseName.toLowerCase()}?`}
         footer={
           <>
-            <Button className="w-full" onClick={() => (set({ pain: null, area: [], type: [] }), setStep("comment"))}>
-              Hoppa över
+            <Button className="min-h-13 w-full" onClick={() => setStep("where")}>
+              <SmileySadIcon weight="duotone" className="size-6 text-danger" /> Kändes obekvämt eller gjorde ont
             </Button>
-            <Button variant="default" size="xl" className="w-full" disabled={draft.pain == null} onClick={next}>
-              Nästa
+            <Button variant="default" size="xl" className="w-full" onClick={() => onDone({ ...EMPTY_CHECK, feel: "Kändes bra" })}>
+              <SmileyIcon weight="bold" className="size-6" /> Kändes bra
             </Button>
           </>
         }>
-        <div>
-          <VasScale value={draft.pain} onChange={(pain) => set(pain ? { pain } : { pain, area: [], type: [] })} />
-        </div>
-        <PainLimitNote pain={draft.pain} limit={painLimit} />
+        <p className="text-muted-foreground">Gick det bra trycker du på den gröna knappen. Om något kändes fel eller gjorde ont kan du visa var och hur, så ser Erik det.</p>
       </StepScreen>
     );
 
   if (step === "where")
     return (
-      <StepScreen
-        {...common}
-        title="Var och hur gjorde det ont?"
-        footer={
-          <>
-            <Button className="w-full" onClick={() => (set({ area: [], type: [] }), setStep("comment"))}>
-              Hoppa över
-            </Button>
-            <Button variant="default" size="xl" className="w-full" onClick={next}>
-              Nästa
-            </Button>
-          </>
-        }>
-        <PainPicker area={draft.area} type={draft.type} onChange={(v) => set(v)} />
+      <StepScreen key={step} {...common} title="Var kändes det?" footer={nav({ area: [] })}>
+        <PainPicker part="area" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
+      </StepScreen>
+    );
+
+  if (step === "type")
+    return (
+      <StepScreen key={step} {...common} title="Hur kändes det?" footer={nav({ type: [] })}>
+        <PainPicker part="type" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
+      </StepScreen>
+    );
+
+  if (step === "pain")
+    return (
+      <StepScreen key={step} {...common} title="Hur ont gjorde det?" description="0 = ingen smärta, 10 = värsta tänkbara." footer={nav({ pain: null })}>
+        <div>
+          <VasScale value={draft.pain} onChange={(pain) => set({ pain })} />
+        </div>
+        <PainLimitNote pain={draft.pain} limit={painLimit} />
       </StepScreen>
     );
 
   return (
     <StepScreen
+      key={step}
       {...common}
-      title="Vill du berätta mer för Erik?"
+      title="Vill du berätta något för Erik?"
       description="Valfritt. Till exempel när det kändes, eller vad du gjorde då."
       footer={
-        <Button variant="default" size="xl" className="w-full" onClick={() => onDone({ ...draft, comment: draft.comment.trim() })}>
+        <Button variant="default" size="xl" className="w-full" onClick={finish}>
           Klar
         </Button>
       }>

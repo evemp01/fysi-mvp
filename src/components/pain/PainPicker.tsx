@@ -13,20 +13,24 @@ interface PainPickerProps {
   area: string[];
   type: string[];
   onChange: (value: { area: string[]; type: string[] }) => void;
+  /** Only the body map or only the pain types, for one-question-per-screen steps (their own titles). */
+  part?: "area" | "type";
 }
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /** Where it hurts (body map with zoom) and how it feels. */
-export function PainPicker({ area, type, onChange }: PainPickerProps) {
+export function PainPicker({ area, type, onChange, part }: PainPickerProps) {
   const [view, setView] = useState<BodyView>("fram");
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const toggleArea = (name: string) => onChange({ area: toggle(area, name), type });
 
   return (
-    <div className="mt-2.5 grid gap-3">
+    <div className={cn("grid gap-3", !part && "mt-2.5")}>
+      {part !== "type" && (
+      <>
       <div>
-        <h4>Var gör det ont?</h4>
+        {!part && <h4>Var gör det ont?</h4>}
         <p className="text-[.9rem] text-muted-foreground">{zoom ? "Tryck på de ställen där det gör ont. Du kan välja flera." : "Tryck på en kroppsdel för att zooma in och visa exakt var det gör ont."}</p>
       </div>
 
@@ -78,9 +82,12 @@ export function PainPicker({ area, type, onChange }: PainPickerProps) {
           <span className="text-[.9rem]">Inget valt än</span>
         )}
       </div>
+      </>
+      )}
 
+      {part !== "area" && (
       <div>
-        <h4>Hur känns det?</h4>
+        {!part && <h4>Hur känns det?</h4>}
         <p className="text-[.9rem] text-muted-foreground">Välj det eller de som stämmer bäst.</p>
         {/* Two per row in the phone, three where there is room: less scrolling. */}
         <div className="@container mt-2">
@@ -105,6 +112,7 @@ export function PainPicker({ area, type, onChange }: PainPickerProps) {
         </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
