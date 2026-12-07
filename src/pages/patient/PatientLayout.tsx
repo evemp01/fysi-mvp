@@ -41,7 +41,8 @@ export function PatientLayout() {
           <h1>{title}</h1>
         </div>
         <Button asChild variant="ghost" size="icon" className="size-11 flex-none rounded-full p-0">
-          <Link to="profile" aria-label="Din profil" aria-current={section === "profile" ? "page" : undefined}>
+          {/* On the profile page the same button goes back to the start page. */}
+          <Link to={section === "profile" ? "." : "profile"} aria-label={section === "profile" ? "Tillbaka till startsidan" : "Din profil"}>
           <Avatar className="size-11 after:hidden">
             <AvatarFallback className="bg-primary font-extrabold text-primary-foreground">{initials(patient)}</AvatarFallback>
           </Avatar>

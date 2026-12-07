@@ -18,8 +18,8 @@ export function MessageInfoDialog({ onClose, onContinue, onBook }: { onClose: ()
       <p>Har du många frågor? Ett telefonmöte går ofta snabbare.</p>
       <Alert variant="danger">
         <WarningIcon />
-        <AlertTitle>Akut?</AlertTitle>
-        <AlertDescription>Ring 1177 för sjukvårdsrådgivning eller 112 vid nödläge. Vänta inte på svar här.</AlertDescription>
+        <AlertTitle>Kan det inte vänta?</AlertTitle>
+        <AlertDescription>Vid nödläge, ring 112. Behöver du sjukvårdsrådgivning, ring 1177. Vänta inte på svar här.</AlertDescription>
       </Alert>
       <Button variant="default" className="w-full" onClick={onContinue}>
         Jag förstår, skriv meddelande

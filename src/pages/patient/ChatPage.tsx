@@ -16,12 +16,6 @@ import { useApp, usePatient } from "@/state/app-context";
 
 type Draft = { text: string; withPain?: boolean };
 
-const QUICK: { label: string; draft: Draft }[] = [
-  { label: "Det gör ont", draft: { text: "", withPain: true } },
-  { label: "Hur gör jag?", draft: { text: "Jag är osäker på hur jag ska göra " } },
-  { label: "Skicka video", draft: { text: "Här är en video på när jag gör övningen. Gör jag rätt? " } },
-];
-
 export function ChatPage() {
   const { state, update } = useApp();
   const patient = usePatient(useParams().patientId);
@@ -91,24 +85,10 @@ export function ChatPage() {
           }}
         />
       ) : (
-        <>
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Snabbval">
-            {QUICK.map((q) => (
-              <Button key={q.label} variant="chip" size="chip" className="flex-none" onClick={() => startDraft(q.draft)}>
-                {q.label}
-              </Button>
-            ))}
-            <Button variant="chip" size="chip" className="flex-none" onClick={() => setBooking(true)}>
-              Boka tid
-            </Button>
-          </div>
-          <Button variant="default" className="w-full" onClick={() => startDraft({ text: "" })}>
-            <ChatCircleIcon /> Skriv till Erik
-          </Button>
-        </>
+        <Button variant="default" className="w-full" onClick={() => startDraft({ text: "" })}>
+          <ChatCircleIcon /> Skriv till Erik
+        </Button>
       )}
-
-      <p className="text-center text-[.9rem] text-muted-foreground">Akut? Ring 1177 eller 112. Vänta inte på svar här.</p>
 
       {pending && (
         <MessageInfoDialog
