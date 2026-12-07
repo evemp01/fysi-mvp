@@ -36,7 +36,8 @@ export function StepScreen({ step, total, eyebrow, title, description, onBack, c
           </div>
           {total > 0 && <Progress value={(step / total) * 100} aria-label={`Steg ${step} av ${total}`} className="h-2 bg-muted" />}
         </div>
-        <div className="grid gap-1">
+        {/* Question and answers sit low, near the buttons and the thumb; the empty space goes at the top. */}
+        <div className="mt-auto grid gap-1">
           {eyebrow && <span className="text-[.95rem] font-bold text-brand">{eyebrow}</span>}
           <h1 className="text-[1.6rem] leading-tight">{title}</h1>
           {description && <p className="text-muted-foreground">{description}</p>}
