@@ -39,7 +39,21 @@ for (const group of Object.keys(ZOOM_GROUPS))
     for (const side of ZOOM_GROUPS[group].mid ? [null] : (['Höger', 'Vänster'] as const))
       for (const z of zonesFor(group, side, view)) ZONE_INDEX[z.name] ??= { ...z, view, group, side }
 
-const inRegions = (view: BodyView, name: string) => REGIONS[view].some((r) => r[0] === name)
+/** The full-body region a fine zone lies in: the nearest one of its group and side (a zoom group can span several regions, e.g. thigh and knee). */
+export function regionOf(zoneName: string): string | null {
+  const z = ZONE_INDEX[zoneName]
+  if (!z) return null
+  let best: string | null = null
+  let bestDist = Infinity
+  for (const [name, cx, cy, rx, ry] of REGIONS[z.view]) {
+    if (groupOf(name) !== z.group || (!ZOOM_GROUPS[z.group].mid && sideOf(name) !== z.side)) continue
+    const d = ((z.x - cx) / rx) ** 2 + ((z.y - cy) / ry) ** 2
+    if (d < bestDist) [best, bestDist] = [name, d]
+  }
+  return best
+}
+
+const inRegions =(view: BodyView, name: string) => REGIONS[view].some((r) => r[0] === name)
 
 /** Which side of the body figure a region/zone is drawn on. */
 export const viewOf = (name: string): BodyView =>
