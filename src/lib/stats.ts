@@ -1,5 +1,6 @@
 import type { Exercise, ExerciseResult, Patient, Program, ProgramItem, Reminder, SessionLog, Tone } from '@/data/types'
 import { TODAY, TODAY_KEY, addDays, dayLabel, daysBetween, fromKey, toKey, weekStart, weekday } from './dates'
+import { spotsOf } from './pain'
 
 /* Derived numbers for a patient: adherence, pain trend, weeks, reminders. */
 
@@ -148,8 +149,9 @@ export function exerciseStats(p: Patient, item: ProgramItem, days = 14) {
 /** Latest pain the patient gave for one exercise (newest log that has one), or null. */
 function lastExercisePain(logs: SessionLog[], exerciseId: string) {
   for (let i = logs.length - 1; i >= 0; i--) {
-    const pain = logs[i].items[exerciseId]?.pain
-    if (pain != null) return { date: logs[i].date, pain, area: logs[i].items[exerciseId].area ?? [] }
+    const it = logs[i].items[exerciseId]
+    const pain = it?.pain
+    if (pain != null) return { date: logs[i].date, pain, spots: spotsOf({ area: it.area ?? [], type: it.type ?? [], spots: it.spots }) }
   }
   return null
 }
@@ -213,8 +215,14 @@ export function reminderText(p: Patient, r: Reminder = p.reminder) {
 export function journalText(p: Patient, getExercise: (id: string) => Exercise | undefined, opts: { notes: boolean; flags: boolean }) {
   const a = adherence(p), w = weekAdherence(p), pi = painInfo(p)
   const count = (list: string[]) => list.reduce<Record<string, number>>((acc, x) => ((acc[x] = (acc[x] ?? 0) + 1), acc), {})
-  const areas = count(a.logs.flatMap((l) => l.area))
-  const types = count(a.logs.flatMap((l) => l.type))
+  // Per place, with the feelings given for it, so the journal keeps which feeling belongs where.
+  const places: Record<string, { n: number; types: Set<string> }> = {}
+  for (const s of a.logs.flatMap((l) => spotsOf(l)))
+    for (const area of s.area) {
+      const pl = (places[area] ??= { n: 0, types: new Set() })
+      pl.n++
+      s.type.forEach((t) => pl.types.add(t.toLowerCase()))
+    }
   const efforts = count(a.logs.flatMap((l) => (l.effort ? [l.effort] : [])))
   const lines = [
     `Hemträning, sammanfattning ${TODAY_KEY}`,
@@ -225,7 +233,7 @@ export function journalText(p: Patient, getExercise: (id: string) => Exercise | 
       : 'Ingen programvecka avslutad än.') + ` Vecka ${w.current.week} pågår: ${w.current.done} av ${w.current.plan} pass hittills.`,
     `Upplevd ansträngning: ${Object.entries(efforts).map(([k, v]) => `${k.toLowerCase()} ${v}`).join(', ') || '–'}.`,
     `Smärta (VAS): ${pi ? `start ${pi.first.pain}/10, senast ${pi.last.pain}/10, trend ${pi.trend > 0.5 ? 'ökande' : pi.trend < -0.5 ? 'minskande' : 'stabil'}` : 'ej loggad'}.`,
-    `Smärtlokalisation: ${Object.keys(areas).join(', ') || '–'}. Karaktär: ${Object.keys(types).join(', ') || '–'}.`,
+    `Smärta per ställe: ${Object.entries(places).sort((x, y) => y[1].n - x[1].n).map(([area, pl]) => `${area} ${pl.n} ggr${pl.types.size ? ` (${[...pl.types].join(', ')})` : ''}`).join('; ') || '–'}.`,
   ]
   if (opts.notes && p.physioNotes.length) lines.push(`Fysioterapeutens anteckningar: ${p.physioNotes.map((n) => `${toKey(new Date(n.time))}: ${n.text}`).join(' | ')}.`)
   if (opts.flags)

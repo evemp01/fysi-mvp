@@ -93,6 +93,15 @@ function FlagDialog({ patient, entry, onClose }: { patient: Patient; entry: Flag
             <dd>{doseText(item, exercise)}</dd>
           </>
         )}
+        {result && (result.pain != null || result.area?.length || result.type?.length) ? (
+          <>
+            {/* What the patient said right after this exercise: how much, and where and how, place by place. */}
+            <dt className="text-muted-foreground">Smärta i övningen</dt>
+            <dd>
+              {[result.pain != null && `${result.pain}/10`, ...spotsOf({ area: result.area ?? [], type: result.type ?? [], spots: result.spots }).map((s) => spotText(s).toLowerCase())].filter(Boolean).join("; ")}
+            </dd>
+          </>
+        ) : null}
         {log?.pain != null && (
           <>
             <dt className="text-muted-foreground">Smärta efter passet</dt>

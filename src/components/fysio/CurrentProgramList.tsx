@@ -7,6 +7,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, 
 import { Progress } from "@/components/ui/progress";
 import type { Patient } from "@/data/types";
 import { formatShort, fromKey } from "@/lib/dates";
+import { spotText } from "@/lib/pain";
 import { doseText, exerciseStats } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useExercises } from "@/state/app-context";
@@ -46,7 +47,7 @@ export function CurrentProgramList({ patient }: { patient: Patient }) {
                   )}
                   {s.lastPain && (
                     <span className={cn("text-[.9rem]", s.lastPain.pain > patient.painLimit ? "font-bold text-danger" : "text-muted-foreground")}>
-                      Smärta i övningen senast {s.lastPain.pain}/10{s.lastPain.area.length > 0 && ` (${s.lastPain.area.join(", ").toLowerCase()})`}, {formatShort(fromKey(s.lastPain.date))}
+                      Smärta i övningen senast {s.lastPain.pain}/10{s.lastPain.spots.length > 0 && ` (${s.lastPain.spots.map(spotText).join("; ").toLowerCase()})`}, {formatShort(fromKey(s.lastPain.date))}
                     </span>
                   )}
                 </ItemContent>
