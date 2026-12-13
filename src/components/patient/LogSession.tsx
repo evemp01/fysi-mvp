@@ -7,7 +7,7 @@ import { EndScreen } from "@/components/common/EndScreen";
 import { StepScreen } from "@/components/common/StepScreen";
 import { Stepper } from "@/components/common/Stepper";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
-import { PainPicker } from "@/components/pain/PainPicker";
+import { PainSpotsStep } from "@/components/pain/PainSpotsStep";
 import { PainValue, VasScale } from "@/components/pain/VasScale";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -16,9 +16,9 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Textarea } from "@/components/ui/textarea";
-import type { Effort, Exercise, Patient, ProgramItem } from "@/data/types";
+import type { Effort, Exercise, PainSpot, Patient, ProgramItem } from "@/data/types";
 import { TODAY, TODAY_KEY, addDays, capitalize, formatLong, fromKey, toKey } from "@/lib/dates";
-import { EMPTY_CHECK, FEELS, flagFor, needsAttention, type ExerciseCheckValue } from "@/lib/pain";
+import { EMPTY_CHECK, FEELS, flagFor, hasContent, mergeSpots, needsAttention, spotsOf, type ExerciseCheckValue } from "@/lib/pain";
 import { doseText, extraSessions, logsOn, painInfo } from "@/lib/stats";
 import { useApp, useExercises } from "@/state/app-context";
 import { ExerciseCheck } from "./ExerciseCheck";
@@ -63,8 +63,7 @@ function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult, 
               // Older logs have a flag but no feel: show them as uncomfortable ("Gjorde ont" stays).
               feel: saved.feel ?? (saved.flag === "Gjorde ont" ? "Gjorde ont" : saved.flag ? "Kändes obekvämt" : null),
               pain: saved.pain ?? null,
-              area: saved.area ?? [],
-              type: saved.type ?? [],
+              spots: spotsOf({ area: saved.area ?? [], type: saved.type ?? [], spots: saved.spots }),
               comment: saved.comment,
             },
           }
@@ -75,8 +74,7 @@ function initialForm(patient: Patient, logId?: string, fromRun?: SessionResult, 
     otherDate: !!log && log.date !== TODAY_KEY,
     items,
     pain: log?.pain ?? null,
-    area: log?.area ?? [],
-    type: log?.type ?? [],
+    spots: log ? spotsOf(log) : ([] as PainSpot[]),
     effort: log?.effort ?? null,
     note: log?.note ?? "",
   };
@@ -134,24 +132,24 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
       Object.entries(currentItems()).map(([id, x]) => {
         const c = x.check;
         const attention = needsAttention(c.feel);
-        return [id, { sets: x.sets.filter((v) => v > 0), feel: c.feel, flag: flagFor(c.feel), comment: attention ? c.comment : "", pain: attention ? c.pain : null, area: attention ? c.area : [], type: attention ? c.type : [] }];
+        const spots = attention ? c.spots.filter(hasContent) : [];
+        return [id, { sets: x.sets.filter((v) => v > 0), feel: c.feel, flag: flagFor(c.feel), comment: attention ? c.comment : "", pain: attention ? c.pain : null, ...mergeSpots(spots), spots }];
       }),
     );
-    const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items: logItems, pain: form.pain, area: form.area, type: form.type, note: form.note.trim(), effort: form.effort };
+    const spots = form.pain ? form.spots.filter(hasContent) : [];
+    const log = { id: logId ?? `${form.date}-${Date.now().toString(36)}`, date: form.date, items: logItems, pain: form.pain, ...mergeSpots(spots), spots, note: form.note.trim(), effort: form.effort };
     const logs = [...patient.logs.filter((l) => l.id !== log.id), log].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     update((d) => void (d.patients[patient.id].logs = logs));
     setSavedAt({ extra: !logId && extraSessions({ ...patient, logs }, log.date) >= 2 });
     window.scrollTo({ top: 0 });
   };
 
-  // The week card on "Hur kändes passet?" counts the session being logged, so the patient sees it add up.
-  const withThisSession = { ...patient, logs: [...patient.logs.filter((l) => l.id !== logId), { ...patient.logs[0], id: "pending", date: form.date, items: {}, pain: form.pain }] };
-
-  // Places marked on the exercises, used to pre-fill the body map for the whole session.
-  const exerciseAreas = () => {
-    const marked = Object.values(currentItems()).filter((x) => needsAttention(x.check.feel));
-    return { area: [...new Set(marked.flatMap((x) => x.check.area))], type: [...new Set(marked.flatMap((x) => x.check.type))] };
-  };
+  // Places marked on the exercises, one place per exercise (labelled with it), used to pre-fill the places for the whole session.
+  const exerciseSpots = (): PainSpot[] =>
+    Object.entries(currentItems())
+      .filter(([, x]) => needsAttention(x.check.feel))
+      .flatMap(([exerciseId, x]) => x.check.spots.map((s) => ({ ...s, exerciseId })))
+      .filter(hasContent);
 
   const confirm = (
     <ConfirmDialog
@@ -289,7 +287,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
                       <ItemTitle>{exercise.name}</ItemTitle>
                       {feel && (
                         <ItemDescription>
-                          {[feel.feel, c.pain != null && `${c.pain}/10`, c.area.length > 0 && c.area.join(", ").toLowerCase()].filter(Boolean).join(" · ")}
+                          {[feel.feel, c.pain != null && `${c.pain}/10`, c.spots.length > 0 && c.spots.flatMap((s) => s.area).join(", ").toLowerCase()].filter(Boolean).join(" · ")}
                         </ItemDescription>
                       )}
                     </ItemContent>
@@ -319,7 +317,7 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
                 className="w-full"
                 onClick={() => {
                   // Pre-fill the body map with what was marked on the exercises.
-                  if (form.pain && !form.area.length && !form.type.length) set(exerciseAreas());
+                  if (form.pain && !form.spots.length) set({ spots: exerciseSpots() });
                   next();
                 }}>
                 Nästa
@@ -331,29 +329,25 @@ export function LogSession({ patient, logId, fromRun, fromRunChecks, onClose, on
               Samma som sist: {lastPain}
             </Button>
           )}
-          <VasScale value={form.pain} onChange={(pain) => set(pain ? { pain } : { pain, area: [], type: [] })} hideLabel />
+          <VasScale value={form.pain} onChange={(pain) => set(pain ? { pain } : { pain, spots: [] })} hideLabel />
           <PainLimitNote pain={form.pain} limit={patient.painLimit} />
         </StepScreen>
       )}
 
       {step === "where" && (
-        <StepScreen
+        <PainSpotsStep
           {...common}
-          title="Var och hur gör det ont?"
-          description={exerciseAreas().area.length ? "Det du markerade på övningarna är redan ifyllt." : undefined}
-          footer={
-            <>
-              <Button variant="default" size="xl" className="w-full" onClick={next}>
-                Nästa
-              </Button>
-            </>
-          }>
-          <PainPicker area={form.area} type={form.type} onChange={(v) => set(v)} />
-        </StepScreen>
+          tense="now"
+          showWhen
+          listNote={exerciseSpots().length ? "Det du markerade på övningarna är redan ifyllt." : undefined}
+          spots={form.spots}
+          onChange={(spots) => set({ spots })}
+          onNext={next}
+        />
       )}
 
       {step === "effort" && (
-        <StepScreen {...common} title="Hur kändes passet?" hero={<WeekHeroCard patient={withThisSession} />} answersLow>
+        <StepScreen {...common} title="Hur kändes passet?" titleMiddle answersLow>
           <div className="grid gap-2.5">
             {EFFORTS.map(({ effort, description, icon: Icon }) => (
               <ChoiceButton

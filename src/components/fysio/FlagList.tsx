@@ -7,6 +7,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/u
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import type { Patient } from "@/data/types";
 import { capitalize, formatLong, formatShort, fromKey } from "@/lib/dates";
+import { spotText, spotWhen, spotsOf } from "@/lib/pain";
 import { doseText, flags, type FlagEntry } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useExercises } from "@/state/app-context";
@@ -97,7 +98,7 @@ function FlagDialog({ patient, entry, onClose }: { patient: Patient; entry: Flag
             <dt className="text-muted-foreground">Smärta efter passet</dt>
             <dd>
               {log.pain}/10
-              {log.area.length > 0 && `, ${log.area.join(", ").toLowerCase()}`}
+              {spotsOf(log).map((s) => `; ${spotText(s).toLowerCase()} (${spotWhen(s, (id) => getExercise(id)?.name).toLowerCase()})`)}
             </dd>
           </>
         )}

@@ -2,7 +2,7 @@ import { SmileyIcon, SmileySadIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { StepScreen } from "@/components/common/StepScreen";
 import { PainLimitNote } from "@/components/pain/PainLimitNote";
-import { PainPicker } from "@/components/pain/PainPicker";
+import { PainSpotsStep } from "@/components/pain/PainSpotsStep";
 import { PainValue, VasScale } from "@/components/pain/VasScale";
 import { ExerciseMedia } from "@/components/exercise/ExerciseMedia";
 import type { Exercise } from "@/data/types";
@@ -24,12 +24,12 @@ interface ExerciseCheckProps {
   onClose?: () => void;
 }
 
-type Step = "feel" | "where" | "type" | "pain" | "comment";
-const DETAIL: Step[] = ["where", "type", "pain", "comment"];
+type Step = "feel" | "where" | "pain" | "comment";
+const DETAIL: Step[] = ["where", "pain", "comment"];
 
 /**
  * How did the exercise feel? "Kändes bra" is the default (green, at the bottom, one tap).
- * "Kändes obekvämt eller gjorde ont" goes on, one question per screen: where, how, how much, a note to the physio.
+ * "Kändes obekvämt eller gjorde ont" goes on, one question per screen: where and how (one place at a time, `PainSpotsStep`), how much, a note to the physio.
  * Every step but the note can be skipped. A pain of 1 or more is saved as "Gjorde ont", otherwise "Kändes obekvämt".
  */
 export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone, onExit, onClose }: ExerciseCheckProps) {
@@ -76,19 +76,7 @@ export function ExerciseCheck({ exerciseName, exercise, value, painLimit, onDone
       </StepScreen>
     );
 
-  if (step === "where")
-    return (
-      <StepScreen key={step} {...common} title="Var kändes det?" description="Valfritt." footer={nextButton}>
-        <PainPicker part="area" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
-      </StepScreen>
-    );
-
-  if (step === "type")
-    return (
-      <StepScreen key={step} {...common} title="Hur kändes det?" description="Valfritt." footer={nextButton}>
-        <PainPicker part="type" area={draft.area} type={draft.type} onChange={(v) => set(v)} />
-      </StepScreen>
-    );
+  if (step === "where") return <PainSpotsStep {...common} tense="past" spots={draft.spots} onChange={(spots) => set({ spots })} onNext={next} />;
 
   if (step === "pain")
     return (

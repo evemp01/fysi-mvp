@@ -70,6 +70,8 @@ export interface PainReport {
   pain: number;
   area: string[];
   type: string[];
+  /** Where and how, place by place (`area`/`type` are their union). */
+  spots?: PainSpot[];
 }
 
 export interface ExerciseResult {
@@ -84,6 +86,16 @@ export interface ExerciseResult {
   /** Where and how this exercise hurt (body-map regions, pain types), if the patient showed it. */
   area?: string[];
   type?: string[];
+  /** The same, place by place (`area`/`type` are their union). */
+  spots?: PainSpot[];
+}
+
+/** One place that hurts (one or more body-map zones) and how it feels there. */
+export interface PainSpot {
+  area: string[];
+  type: string[];
+  /** It hurt during this exercise; left out = after the workout. */
+  exerciseId?: string;
 }
 
 export interface SessionLog {
@@ -91,8 +103,11 @@ export interface SessionLog {
   date: string;
   items: Record<string, ExerciseResult>;
   pain: number | null;
+  /** All places and pain types of the session (the union of `spots`; older logs have only these). */
   area: string[];
   type: string[];
+  /** Where and how, place by place, so the physio sees which feeling belongs to which place. */
+  spots?: PainSpot[];
   note: string;
   effort: Effort | null;
 }
