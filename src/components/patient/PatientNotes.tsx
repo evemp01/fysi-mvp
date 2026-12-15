@@ -1,4 +1,4 @@
-import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { CheckIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -51,8 +51,8 @@ export function PatientNotes({ patient, exerciseId }: { patient: Patient; exerci
                   <ItemDescription>{formatShort(new Date(n.time))}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="link" size="inline-sm" onClick={() => remove(i)} aria-label="Ta bort anteckningen">
-                    Ta bort
+                  <Button size="sm" onClick={() => remove(i)} aria-label="Ta bort anteckningen">
+                    <TrashIcon className="size-4" /> Ta bort
                   </Button>
                 </ItemActions>
               </Item>
@@ -60,11 +60,18 @@ export function PatientNotes({ patient, exerciseId }: { patient: Patient; exerci
           </ItemGroup>
         )}
         <InputGroup>
-          <InputGroupTextarea aria-label="Ny anteckning" className="min-h-17.5" placeholder="T.ex. Lägg en kudde på stolen, då blir det lagom djupt" value={text} onChange={(e) => setText(e.target.value)} />
+          <InputGroupTextarea aria-label="Ny anteckning" className="min-h-17.5" placeholder="T.ex. Lägg en kudde på stolen, då blir det lagom djupt" value={text} onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                add();
+              }
+            }}
+          />
           <InputGroupAddon align="block-end">
-            <InputGroupButton size="sm" variant="outline" onClick={add}>
-              <PlusIcon className="size-4" />
-              Spara anteckning
+            <InputGroupButton size="sm" variant="default" onClick={add}>
+              <CheckIcon className="size-4" weight="bold" />
+              Klar
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

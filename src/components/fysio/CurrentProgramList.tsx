@@ -7,6 +7,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, 
 import { Progress } from "@/components/ui/progress";
 import type { Patient } from "@/data/types";
 import { formatShort, fromKey } from "@/lib/dates";
+import { spotText } from "@/lib/pain";
 import { doseText, exerciseStats } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { useExercises } from "@/state/app-context";
@@ -43,6 +44,11 @@ export function CurrentProgramList({ patient }: { patient: Patient }) {
                       </span>
                       <Progress value={share} aria-label={`${share} % av ordinerad mängd`} className="h-2 max-w-60 bg-border" indicatorClassName={cn(share! < 60 ? "bg-danger" : share! < 90 ? "bg-warning" : "bg-brand")} />
                     </div>
+                  )}
+                  {s.lastPain && (
+                    <span className={cn("text-[.9rem]", s.lastPain.pain > patient.painLimit ? "font-bold text-danger" : "text-muted-foreground")}>
+                      Smärta i övningen senast {s.lastPain.pain}/10{s.lastPain.spots.length > 0 && ` (${s.lastPain.spots.map(spotText).join("; ").toLowerCase()})`}, {formatShort(fromKey(s.lastPain.date))}
+                    </span>
                   )}
                 </ItemContent>
                 {s.lastFlag && (

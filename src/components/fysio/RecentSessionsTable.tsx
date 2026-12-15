@@ -4,12 +4,15 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Patient } from "@/data/types";
 import { formatShort, fromKey } from "@/lib/dates";
+import { spotWhen, spotsOf } from "@/lib/pain";
+import { useExercises } from "@/state/app-context";
 import { sessionVolume } from "@/lib/stats";
 
 const cell = "px-2 py-3 max-sm:flex max-sm:justify-between max-sm:gap-3 max-sm:py-1 max-sm:before:text-[.82rem] max-sm:before:font-bold max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]";
 
 export function RecentSessionsTable({ patient }: { patient: Patient }) {
   const logs = patient.logs.slice(-6).reverse();
+  const { getExercise } = useExercises();
   return (
     <Card className="overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4.5 py-4">
@@ -43,10 +46,20 @@ export function RecentSessionsTable({ patient }: { patient: Patient }) {
                   {l.effort ?? "–"}
                 </TableCell>
                 <TableCell data-label="Var och hur" className={`${cell} whitespace-normal`}>
-                  {l.area.join(", ") || "–"}{" "}
-                  {l.type.map((t) => (
-                    <PainTypeTag key={t} type={t} size={18} />
-                  ))}
+                  {/* One line per place, with the feelings for that place. */}
+                  <span className="grid gap-1 max-sm:justify-items-end max-sm:text-right">
+                    {spotsOf(l).length
+                      ? spotsOf(l).map((s, i) => (
+                          <span key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 max-sm:justify-end">
+                            {s.area.join(", ")}
+                            <span className="text-[.82rem] text-muted-foreground">({spotWhen(s, (id) => getExercise(id)?.name).toLowerCase()})</span>
+                            {s.type.map((t) => (
+                              <PainTypeTag key={t} type={t} size={18} />
+                            ))}
+                          </span>
+                        ))
+                      : "–"}
+                  </span>
                 </TableCell>
               </TableRow>
             ))

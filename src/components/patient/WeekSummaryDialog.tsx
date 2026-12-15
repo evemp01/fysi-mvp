@@ -64,8 +64,8 @@ export function WeekSummaryDialog({ patient, week, onClose, onToday }: Props) {
                       .filter(([, r]) => r.flag)
                       .map(([id, r]) => (
                         <span key={id} className="text-[.9rem] font-semibold text-warning-foreground">
-                          {getExercise(id)?.name ?? id}: {r.flag}
-                          {r.comment && ` – ${r.comment}`}
+                          {getExercise(id)?.name ?? id}: {r.flag === "Flaggad" ? r.comment || "flaggad" : r.flag}
+                          {r.flag !== "Flaggad" && r.comment && ` – ${r.comment}`}
                         </span>
                       ))}
                     {l.note && <span className="text-[.9rem]">”{l.note}”</span>}

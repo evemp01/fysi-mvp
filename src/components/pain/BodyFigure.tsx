@@ -1,6 +1,6 @@
-import { REGIONS, ZOOM_GROUPS, type BodyView } from "@/data/body";
+import { REGIONS, type BodyView } from "@/data/body";
 import { onKeyActivate } from "@/lib/a11y";
-import { ZONE_INDEX, groupOf, sideOf } from "@/lib/body";
+import { ZONE_INDEX, groupOf, regionOf } from "@/lib/body";
 import { BodySilhouette } from "./BodySilhouette";
 
 interface InteractiveProps {
@@ -14,14 +14,15 @@ interface InteractiveProps {
 /** Full body with tappable regions. Selected fine zones are shown as dots. */
 export function BodyPicker({ view, selected, onRegion, width = 170 }: InteractiveProps) {
   const fine = selected.map((a) => ZONE_INDEX[a]).filter(Boolean);
+  // Light up only the region each marked spot lies in (not every region its zoom group covers).
+  const lit = new Set(selected.map((a) => (ZONE_INDEX[a] ? regionOf(a) : a)));
   return (
-    <svg viewBox="0 0 160 300" width={width} role="group" aria-label={view === "fram" ? "Kroppen framifrån" : "Kroppen bakifrån"} className="h-auto max-w-full flex-none">
+    <svg viewBox="0 0 160 300" width={width} role="group" aria-label={view === "fram" ? "Kroppen framifrån" : "Kroppen bakifrån"} className="h-auto max-h-[42svh] max-w-full flex-none">
       <BodySilhouette view={view} />
       <SideLabels view={view} />
       {REGIONS[view].map(([name, cx, cy, rx, ry]) => {
-        const group = groupOf(name),
-          side = sideOf(name);
-        const on = selected.includes(name) || fine.some((z) => z.group === group && (z.side === side || ZOOM_GROUPS[group].mid));
+        const group = groupOf(name);
+        const on = lit.has(name);
         return (
           <g
             key={name}

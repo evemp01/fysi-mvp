@@ -9,7 +9,7 @@ import './index.css'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* Puts .dark on <html> and sets color-scheme, which drives the light-dark() palette. */}
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem enableColorScheme disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem enableColorScheme disableTransitionOnChange>
       <AppProvider>
         <RouterProvider router={router} />
       </AppProvider>

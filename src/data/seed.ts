@@ -1,6 +1,7 @@
 import { TODAY, addDays, toKey, weekStart } from "@/lib/dates";
+import { mergeSpots } from "@/lib/pain";
 import { EXERCISES } from "./exercises";
-import type { Effort, Patient, Program } from "./types";
+import type { Effort, PainSpot, Patient, Program, SessionLog } from "./types";
 
 /** Pain monitoring: some pain during exercise is fine, commonly up to 5/10 if it settles by the next morning. */
 export const DEFAULT_PAIN_LIMIT = 5;
@@ -20,7 +21,7 @@ export function patient(p: Partial<Patient> & Pick<Patient, "id" | "name" | "fir
     booking: null,
     physioNotes: [],
     patientNotes: {},
-    reminder: { on: true, time: "18:00", days: [0, 1, 2, 3, 4, 5, 6], onlyIfNotTrained: true },
+    reminder: { on: true, time: "18:00", days: [0, 1, 2, 3, 4, 5, 6] },
     ...p,
   };
 }
@@ -51,6 +52,17 @@ function addLogs(p: Patient, days: number, rate: number, painFrom: number, painT
     const effort: Effort = q < 0.25 ? "Lätt" : q < 0.85 ? "Lagom" : "Tungt";
     p.logs.push({ id: `${date}-a`, date, items, pain, area: pain ? [area] : [], type: pain ? [type] : [], note: "", effort });
   }
+}
+
+/** The session's pain, place by place (`area`/`type` kept as their union, as the app saves it). */
+function withSpots(log: SessionLog, pain: number, spots: PainSpot[]) {
+  Object.assign(log, { pain, spots, ...mergeSpots(spots) });
+}
+
+/** An exercise that hurt, with where and how, as the check after the exercise saves it. */
+function hurtDuring(log: SessionLog, exerciseId: string, pain: number, spots: PainSpot[], comment: string) {
+  const feel = pain ? "Gjorde ont" : "Kändes obekvämt";
+  Object.assign(log.items[exerciseId], { feel, flag: feel, pain, comment, spots, ...mergeSpots(spots) });
 }
 
 export interface AppData {
@@ -102,7 +114,7 @@ export function createSeed(): AppData {
     ]),
     messages: [
       { from: "physio", text: "Hej Anna! Här är dina övningar för axeln.", time: at(-17) },
-      { from: "patient", text: "Det gör ondare i axeln efter armlyften senaste veckan. Ska jag fortsätta?", time: at(-1, -1.1e7), pain: { pain: 5, area: ["Vänster axel, utsida", "Vänster skulderblad"], type: ["Huggande", "Strålande"] } },
+      { from: "patient", text: "Det gör ondare i axeln efter armlyften senaste veckan. Ska jag fortsätta?", time: at(-1, -1.1e7), pain: { pain: 5, area: ["Vänster axel, utsida", "Vänster skulderblad"], type: ["Huggande", "Strålande"], spots: [{ area: ["Vänster axel, utsida"], type: ["Huggande"] }, { area: ["Vänster skulderblad"], type: ["Strålande"] }] } },
     ],
   });
   const karin = patient({
@@ -137,9 +149,23 @@ export function createSeed(): AppData {
     al = anna.logs;
   ol[ol.length - 6].items.knaboj = { sets: [8, 8], flag: "Kändes fel", comment: "Knät vek sig lite inåt på sista setet." };
   ol[ol.length - 2].note = "Lättare att gå i trappan nu.";
-  Object.assign(al[al.length - 1], { pain: 6, effort: "Tungt" });
-  al[al.length - 1].items.armlyft = { sets: [6, 6], flag: "Gjorde ont", comment: "Hugger till när armen kommer över axelhöjd." };
-  al[al.length - 2].items.armlyft.flag = "Gjorde ont";
+  // Pain place by place: one place from an exercise ("Under knäböj") and one after the workout.
+  const olofKnee: PainSpot = { area: ["Höger knä, insida"], type: ["Molande"] };
+  hurtDuring(ol[ol.length - 3], "knaboj", 4, [olofKnee], "Molade på insidan av knät i de djupa böjarna.");
+  withSpots(ol[ol.length - 3], Math.max(3, ol[ol.length - 3].pain ?? 0), [{ ...olofKnee, exerciseId: "knaboj" }, { area: ["Höger lår, framsida"], type: ["Stelt"] }]);
+
+  Object.assign(al[al.length - 1], { effort: "Tungt" });
+  const annaShoulder: PainSpot = { area: ["Vänster axel, utsida"], type: ["Huggande"] };
+  hurtDuring(al[al.length - 1], "armlyft", 6, [annaShoulder], "Hugger till när armen kommer över axelhöjd.");
+  al[al.length - 1].items.armlyft.sets = [6, 6];
+  withSpots(al[al.length - 1], 6, [{ ...annaShoulder, exerciseId: "armlyft" }, { area: ["Vänster skulderblad"], type: ["Molande", "Strålande"] }]);
+  hurtDuring(al[al.length - 2], "armlyft", 5, [annaShoulder], "");
+  withSpots(al[al.length - 2], Math.max(4, al[al.length - 2].pain ?? 0), [{ ...annaShoulder, exerciseId: "armlyft" }, { area: ["Vänster axel, framsida"], type: ["Molande"] }]);
+
+  const kl = karin.logs;
+  const karinCalf: PainSpot = { area: ["Höger vad"], type: ["Krampande"] };
+  hurtDuring(kl[kl.length - 2], "tahavning", 3, [karinCalf], "Krampade i vaden på sista setet.");
+  withSpots(kl[kl.length - 2], Math.max(3, kl[kl.length - 2].pain ?? 0), [{ ...karinCalf, exerciseId: "tahavning" }, { area: ["Höger hälsena"], type: ["Stelt"] }]);
 
   return { patients: { olof, anna, karin }, order: ["olof", "anna", "karin"] };
 }

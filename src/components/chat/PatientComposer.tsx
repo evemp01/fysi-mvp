@@ -1,4 +1,4 @@
-import { CameraIcon, PaperclipIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { CameraIcon, PaperPlaneRightIcon, PaperclipIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FileButton } from "@/components/common/FileButton";
@@ -65,8 +65,8 @@ export function PatientComposer({ initialText, startWithPain, onSend, onCancel }
       {pain && (
         <div>
           <PainSummary report={pain} />
-          <Button variant="link" size="inline-sm" onClick={() => setPain(null)}>
-            Ta bort smärtbeskrivningen
+          <Button size="sm" className="mt-2" onClick={() => setPain(null)}>
+            <TrashIcon className="size-4" /> Ta bort smärtbeskrivningen
           </Button>
         </div>
       )}

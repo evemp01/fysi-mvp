@@ -9,7 +9,8 @@ interface MessageThreadProps {
   messages: Message[];
   /** Whose messages are drawn on the right. */
   me: Message["from"];
-  otherName: string;
+  /** Shown above the other side's messages. Leave out when there are only two people and it is obvious. */
+  otherName?: string;
   footer?: ReactNode;
 }
 

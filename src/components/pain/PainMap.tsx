@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { Patient } from "@/data/types";
 import { TODAY, addDays, formatShort, fromKey, toKey } from "@/lib/dates";
+import { spotText, spotsOf } from "@/lib/pain";
 import { BodyHeatmap } from "./BodyFigure";
 import { PainTypeTag } from "./PainTypeIcon";
 
@@ -8,8 +9,8 @@ import { PainTypeTag } from "./PainTypeIcon";
 export function PainMap({ patient, days = 14 }: { patient: Patient; days?: number }) {
   const from = toKey(addDays(TODAY, -days));
   const reports = [
-    ...patient.logs.filter((l) => l.date >= from && l.pain).map((l) => ({ date: l.date, pain: l.pain ?? 0, area: l.area, type: l.type, inMessage: false })),
-    ...patient.messages.filter((m) => m.pain && m.time >= fromKey(from).getTime()).map((m) => ({ date: toKey(new Date(m.time)), pain: m.pain!.pain, area: m.pain!.area, type: m.pain!.type, inMessage: true })),
+    ...patient.logs.filter((l) => l.date >= from && l.pain).map((l) => ({ date: l.date, pain: l.pain ?? 0, area: l.area, type: l.type, spots: spotsOf(l), inMessage: false })),
+    ...patient.messages.filter((m) => m.pain && m.time >= fromKey(from).getTime()).map((m) => ({ date: toKey(new Date(m.time)), pain: m.pain!.pain, area: m.pain!.area, type: m.pain!.type, spots: spotsOf(m.pain!), inMessage: true })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1));
 
   if (!reports.length) return <p className="text-muted-foreground">Ingen smärta beskriven de senaste {days} dagarna.</p>;
@@ -50,8 +51,7 @@ export function PainMap({ patient, days = 14 }: { patient: Patient; days?: numbe
         <p className="text-[.9rem]">
           Senast {formatShort(fromKey(last.date))}
           {last.inMessage && " (i meddelande)"}: VAS {last.pain}
-          {last.area.length > 0 && `, ${last.area.join(", ")}`}
-          {last.type.length > 0 && `, ${last.type.join(", ").toLowerCase()}`}.
+          {last.spots.map((s) => `; ${spotText(s)}`)}.
         </p>
       </div>
     </div>

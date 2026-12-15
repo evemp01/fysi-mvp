@@ -6,6 +6,7 @@ import { BookCallDialog } from "@/components/chat/BookCallDialog";
 import { MessageInfoDialog } from "@/components/chat/MessageInfoDialog";
 import { MessageThread } from "@/components/chat/MessageThread";
 import { PatientComposer } from "@/components/chat/PatientComposer";
+import { PatientDock } from "@/components/layout/PatientDock";
 import { InitialsAvatar } from "@/components/common/InitialsAvatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -15,12 +16,6 @@ import { waitingMessage } from "@/lib/stats";
 import { useApp, usePatient } from "@/state/app-context";
 
 type Draft = { text: string; withPain?: boolean };
-
-const QUICK: { label: string; draft: Draft }[] = [
-  { label: "Det gör ont", draft: { text: "", withPain: true } },
-  { label: "Hur gör jag?", draft: { text: "Jag är osäker på hur jag ska göra " } },
-  { label: "Skicka video", draft: { text: "Här är en video på när jag gör övningen. Gör jag rätt? " } },
-];
 
 export function ChatPage() {
   const { state, update } = useApp();
@@ -47,7 +42,7 @@ export function ChatPage() {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Erik Lund</ItemTitle>
-          <ItemDescription>Din fysioterapeut · svarar vanligtvis inom 2 arbetsdagar</ItemDescription>
+          <ItemDescription>Svarar vanligtvis inom 2 arbetsdagar</ItemDescription>
         </ItemContent>
       </Item>
 
@@ -62,7 +57,6 @@ export function ChatPage() {
       <MessageThread
         messages={patient.messages}
         me="patient"
-        otherName="Erik, fysioterapeut"
         footer={
           waitingMessage(patient) && (
             <Marker className="justify-end">
@@ -92,24 +86,12 @@ export function ChatPage() {
           }}
         />
       ) : (
-        <>
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Snabbval">
-            {QUICK.map((q) => (
-              <Button key={q.label} variant="chip" size="chip" className="flex-none" onClick={() => startDraft(q.draft)}>
-                {q.label}
-              </Button>
-            ))}
-            <Button variant="chip" size="chip" className="flex-none" onClick={() => setBooking(true)}>
-              Boka tid
-            </Button>
-          </div>
+        <PatientDock>
           <Button variant="default" className="w-full" onClick={() => startDraft({ text: "" })}>
             <ChatCircleIcon /> Skriv till Erik
           </Button>
-        </>
+        </PatientDock>
       )}
-
-      <p className="text-center text-[.9rem] text-muted-foreground">Akut? Ring 1177 eller 112. Vänta inte på svar här.</p>
 
       {pending && (
         <MessageInfoDialog

@@ -1,3 +1,4 @@
+import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -47,8 +48,8 @@ export function PhysioNotes({ patient }: { patient: Patient }) {
                     <ItemDescription>{formatTime(n.time)}</ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <Button variant="link" size="inline-sm" onClick={() => remove(i)}>
-                      Ta bort
+                    <Button size="sm" onClick={() => remove(i)}>
+                      <TrashIcon className="size-4" /> Ta bort
                     </Button>
                   </ItemActions>
                 </Item>

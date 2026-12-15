@@ -51,7 +51,7 @@ export function NextVisitDialog({ patient, onClose }: { patient: Patient; onClos
         <CalendarCheckIcon className="size-5" weight="bold" /> {patient.nextVisit ? "Spara återbesöket" : "Boka återbesöket"}
       </Button>
       {patient.nextVisit && (
-        <Button variant="link" size="inline-sm" className="justify-self-center text-danger" onClick={remove}>
+        <Button size="sm" className="justify-self-center text-danger" onClick={remove}>
           <CalendarXIcon className="size-4" /> Inget återbesök bokat
         </Button>
       )}

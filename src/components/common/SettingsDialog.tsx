@@ -1,27 +1,19 @@
-import { ChatCircleIcon, DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { ChatCircleIcon } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { ThemeField, TextSizeField } from "@/components/common/AppearanceFields";
+import { isThemeChoice, type ThemeChoice } from "@/lib/theme";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle } from "@/components/ui/field";
+import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { TODAY, capitalize, formatLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TEXT_SIZES, useApp } from "@/state/app-context";
 
-const THEMES = [
-  { value: "light", label: "Ljust", icon: SunIcon },
-  { value: "dark", label: "Mörkt", icon: MoonIcon },
-  { value: "system", label: "Som enheten", icon: DesktopIcon },
-] as const;
-type ThemeChoice = (typeof THEMES)[number]["value"];
-
-const isThemeChoice = (v: string): v is ThemeChoice => THEMES.some((t) => t.value === v);
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /** Sample of the physio view for the preview. */
@@ -109,43 +101,8 @@ function SettingsForm({ saving, setSaving, preview = <PhysioPreview />, onDone }
         <DialogDescription>Anpassa appen så att den känns rätt för dig.</DialogDescription>
       </DialogHeader>
 
-      <FieldSet disabled={saving}>
-        <FieldLegend>Tema</FieldLegend>
-        <ToggleGroup
-          type="single"
-          spacing={1}
-          aria-label="Tema"
-          value={themeDraft}
-          onValueChange={(v) => v && setThemeDraft(v as ThemeChoice)}
-          className="grid w-full grid-cols-3 gap-1 rounded-[14px] border bg-background p-1">
-          {THEMES.map(({ value, label, icon: Icon }) => (
-            <ToggleGroupItem key={value} variant="seg" size="seg" value={value}>
-              <Icon /> {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </FieldSet>
-
-      <FieldSet disabled={saving}>
-        <FieldLegend>Textstorlek</FieldLegend>
-        <FieldDescription>Gäller hela appen, både patientappen och fysioterapeutens vy.</FieldDescription>
-        <RadioGroup value={String(size)} onValueChange={(v) => setSize(Number(v))} aria-label="Textstorlek" className="grid-cols-2 sm:grid-cols-4">
-          {TEXT_SIZES.map((s, i) => (
-            <FieldLabel key={s.value} htmlFor={`settings-text-size-${i}`}>
-              <Field orientation="horizontal">
-                <RadioGroupItem value={String(i)} id={`settings-text-size-${i}`} />
-                <FieldContent>
-                  {/* Fixed px so each option shows its own size, whatever is selected. */}
-                  <span aria-hidden="true" className="leading-none font-extrabold" style={{ fontSize: `${(parseFloat(s.value) / 100) * 22}px` }}>
-                    Aa
-                  </span>
-                  <FieldTitle className="font-medium">{s.label}</FieldTitle>
-                </FieldContent>
-              </Field>
-            </FieldLabel>
-          ))}
-        </RadioGroup>
-      </FieldSet>
+      <ThemeField value={themeDraft} onChange={setThemeDraft} disabled={saving} />
+      <TextSizeField id="settings-text-size" value={size} onChange={setSize} disabled={saving} description="Gäller hela appen, både patientappen och fysioterapeutens vy." />
 
       <FieldSet>
         <FieldLegend>Förhandsvisning</FieldLegend>

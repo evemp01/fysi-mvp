@@ -17,7 +17,7 @@ export function PatientProfileLayout() {
 
   return (
     <>
-      <Button asChild variant="link" size="inline" className="justify-self-start pl-0">
+      <Button asChild size="sm" className="justify-self-start">
         <Link to="/fysio/patients">
           <ArrowLeftIcon className="size-4.5" /> Patienter
         </Link>
